@@ -34,7 +34,11 @@ for f in whitelist.json ops.json banned-players.json banned-ips.json server.prop
   fi
 done
 
-tar -czf "${ARCHIVE}" -C "${SERVER_DIR}" "${ITEMS[@]}"
+tar -czf "${ARCHIVE}" \
+  --exclude='DistantHorizons.sqlite' \
+  --exclude='DistantHorizons.sqlite-wal' \
+  --exclude='DistantHorizons.sqlite-shm' \
+  -C "${SERVER_DIR}" "${ITEMS[@]}"
 find "${BACKUP_DIR}" -maxdepth 1 \( -name 'world-*.tar.gz' -o -name 'mc-backup-*.tar.gz' \) -type f -mtime +7 -delete
 
 if [ "${ACTIVE}" -eq 1 ]; then

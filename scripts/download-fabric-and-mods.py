@@ -20,6 +20,7 @@ TARGET_SLUGS = [
     "servercore",
     "alternate-current",
     "chunky",
+    "distanthorizons",
     "spark",
     "easyauth",
     "universal-graves",

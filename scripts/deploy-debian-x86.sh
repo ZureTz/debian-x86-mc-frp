@@ -89,4 +89,9 @@ systemctl enable --now mc-server.service frpc-mc.service mc-backup.timer
 systemctl is-active mc-server.service frpc-mc.service mc-backup.timer
 EOF
 
+echo "==> Step 6: Applying Distant Horizons tuning once DistantHorizons.toml is generated..."
+ssh "${SSH_HOST}" 'for i in $(seq 1 45); do [ -f /home/mc/server/config/DistantHorizons.toml ] && break; sleep 1; done'
+ssh "${SSH_HOST}" "sudo -u mc python3 - /home/mc/server/config/DistantHorizons.toml" < "${REPO_ROOT}/scripts/configure-dh.py"
+ssh "${SSH_HOST}" "sudo systemctl restart mc-server.service"
+
 echo "==> debian-x86 deployment complete."
