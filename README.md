@@ -1,0 +1,134 @@
+# debian-x86 Minecraft Java (Fabric 26.4.1) + FRP Reverse Proxy
+
+在低功耗 `debian-x86`（Intel N100 4C4T / 8G RAM / Debian 13）上隔离部署 **Minecraft Java Edition 26.4.1（Fabric 0.20.1）** 纯服务端优化/小改善生存服，并通过 **FRP (`v0.72.1`, TLS + Token)** 反向代理至北京公网服务器（Debian 13），让玩家使用官方原版客户端直连联机。
+
+> **安全说明**：本仓库中的所有密码、FRP Token、公网 IP 均已脱敏为占位符模板（`.env.example` / `*.example`），不包含任何真实凭据或存档数据。
+
+## 架构概览
+
+```mermaid
+flowchart LR
+    P["Minecraft Java 26.4.1 原版客户端"] -- "TCP 25565" --> BJ["北京公网 VPS (frps-mc.service)"]
+    FRPC["debian-x86 (frpc-mc.service, uid=mc)"] -- "Outbound TCP 7000 (TLS + Token)" --> BJ
+    BJ -- "FRP 隧道回源" --> FRPC
+    FRPC -- "127.0.0.1:25565" --> MC["debian-x86 (mc-server.service, Fabric 26.4.1)"]
+```
+
+### 核心设计特点
+1. **对宿主软路由/代理网络零侵入**：
+   - 不改动 `mihomo`、`rpi-dualwan`、`ip rule`、`tailscale`、`ufw` 及 Docker 配置。
+   - MC 仅监听回环地址 `127.0.0.1:25565`（游戏）与 `127.0.0.1:25575`（RCON），仅 `frpc` 发起出站 TCP 连接直连公网 `7000` 端口。
+   - 如需将 `frpc` 锁定到指定双出口网卡，请参阅 [`docs/egress-routing-spec.md`](docs/egress-routing-spec.md)。
+2. **根分区保护与 Cgroup 资源硬隔离**：
+   - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
+   - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
+3. **纯服务端优化与小改善（原版客户端零门槛）**：
+   - 全部 15 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服。
+   - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
+4. **公网离线服安全加固**：
+   - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
+   - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
+5. **每日自动热备份**：
+   - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/` → `save-on`，自动保留最近 7 天归档。
+
+---
+
+## 目录结构
+
+```text
+.
+├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
+├── docs/
+│   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
+│   └── mods-manifest.json                # 15 个已装纯服务端 Mod 的版本与 SHA-512 清单
+├── debian-x86/
+│   ├── mc/
+│   │   ├── server.properties.example     # MC 服务端配置模板
+│   │   ├── start.sh                      # Java 25 G1GC 启动脚本
+│   │   ├── stop.sh                       # RCON 优雅停服脚本
+│   │   ├── mc-cmd.sh                     # 无第三方依赖的 Python RCON 客户端
+│   │   ├── backup.sh                     # RCON 一致性热备份脚本
+│   │   └── easyauth/
+│   │       ├── main.conf                 # EasyAuth 主配置（已针对 FRP 禁用同 IP 免密）
+│   │       └── extended.conf             # EasyAuth 扩展安全配置
+│   ├── frp/
+│   │   └── frpc.toml.example             # FRP 客户端配置模板
+│   └── systemd/
+│       ├── mc-server.service             # 带 CPU/内存限制的 MC 服务单元
+│       ├── frpc-mc.service               # FRP 客户端服务单元
+│       ├── mc-backup.service             # 备份服务单元
+│       └── mc-backup.timer               # 每日 04:30 备份定时器
+├── debian-beijing/
+│   ├── frp/
+│   │   └── frps.toml.example             # 北京公网端 FRP 服务端模板（强制 TLS）
+│   └── systemd/
+│       └── frps-mc.service               # FRP 服务端单元
+└── scripts/
+    ├── download-fabric-and-mods.py       # Fabric 26.4.1 与 Modrinth 自动下载+校验脚本
+    ├── deploy-debian-beijing.sh          # 北京端 frps 一键部署脚本
+    ├── deploy-debian-x86.sh              # debian-x86 端 MC + frpc + 备份一键部署脚本
+    └── probe-mc-slp.py                   # 公网 Minecraft Server List Ping (SLP) 探测脚本
+```
+
+---
+
+## 已装纯服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1）
+
+| 分类 | Mod 名称 | 版本 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 性能优化 | **Lithium** | `0.27.1+mc26.4` | 优化物理、AI、区块刻，不改原版机制 |
+| 性能优化 | **FerriteCore** | `9.0.0` | 降低服务端内存占用 |
+| 性能优化 | **ServerCore** | `1.6.2+26.4.1` | 动态视距、实体激活与刷怪调优 |
+| 性能优化 | **Alternate Current** | `1.9.0` | 高效红石粉更新算法 |
+| 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
+| 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
+| 登录认证 | **EasyAuth** | `3.5.3` | 离线服账号密码登录（`/register`、`/login`） |
+| 安全审计 | **Ledger** | `1.3.26` | 方块/容器操作记录与回滚 |
+| 生存小改善 | **Universal Graves** | `3.14.1+26.4.1` | 死亡生成安全墓碑防装备消失 |
+| 生存小改善 | **FallingTree** | `26.4.1-25` | 砍树连锁 |
+| 生存小改善 | **RightClickHarvest** | `4.7.2-26.4.x` | 右键收割农作物并自动补种 |
+| 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin | 见 manifest | 自动解析的必需前置库 |
+
+---
+
+## 快速复现部署
+
+1. 复制 `.env.example` 为 `.env`，填入公网 VPS IP、随机强 Token（`openssl rand -hex 24`）及 RCON 密码。
+2. 在北京公网 VPS 云安全组放行 `7000/tcp` 与 `25565/tcp`。
+3. 部署北京端 `frps`：
+   ```bash
+   ./scripts/deploy-debian-beijing.sh debian-beijing
+   ```
+4. 部署 `debian-x86` 端 MC + `frpc` + 每日备份：
+   ```bash
+   ./scripts/deploy-debian-x86.sh debian-x86
+   ```
+5. 端到端公网协议探测验证：
+   ```bash
+   python3 scripts/probe-mc-slp.py <BEIJING_PUBLIC_IP> 25565
+   ```
+
+---
+
+## 日常运维命令（在 `debian-x86` 执行）
+
+```bash
+# 白名单与 OP 管理
+/home/mc/server/mc-cmd.sh "whitelist add <玩家ID>"
+/home/mc/server/mc-cmd.sh "whitelist remove <玩家ID>"
+/home/mc/server/mc-cmd.sh "whitelist list"
+/home/mc/server/mc-cmd.sh "op <玩家ID>"
+
+# EasyAuth 密码管理（玩家首次进服 /register <密码> <密码>，后续 /login <密码>）
+/home/mc/server/mc-cmd.sh "auth unregister <玩家ID>"
+/home/mc/server/mc-cmd.sh "auth register <玩家ID> <新密码>"
+
+# 闲时预生成区块（减少探索跑图时的 CPU 尖峰）
+/home/mc/server/mc-cmd.sh "chunky radius 2500"
+/home/mc/server/mc-cmd.sh "chunky start"
+
+# 服务控制与手动备份
+sudo journalctl -u mc-server -f
+sudo systemctl restart mc-server
+sudo systemctl start mc-backup.service
+```

@@ -1,0 +1,28 @@
+# Local secrets & runtime configs (never commit)
+.env
+.rcon_env
+*.secret
+*.key
+debian-x86/mc/server.properties
+debian-x86/frp/frpc.toml
+debian-beijing/frp/frps.toml
+
+# Minecraft runtime data & binaries
+world/
+world_nether/
+world_the_end/
+logs/
+backups/
+*.jar
+*.tar.gz
+*.db
+whitelist.json
+ops.json
+banned-players.json
+banned-ips.json
+usercache.json
+
+# OS / Editor
+.DS_Store
+__pycache__/
+*.pyc

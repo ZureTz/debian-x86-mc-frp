@@ -1,0 +1,18 @@
+serverAddr = "YOUR_BEIJING_PUBLIC_IP"
+serverPort = 7000
+
+auth.method = "token"
+auth.token = "REPLACE_WITH_STRONG_FRP_TOKEN"
+
+transport.tls.enable = true
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 60
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 30
+
+[[proxies]]
+name = "mc-java-25565"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 25565
+remotePort = 25565

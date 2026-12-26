@@ -1,0 +1,11 @@
+[Unit]
+Description=Minecraft World Backup Service
+After=mc-server.service
+
+[Service]
+Type=oneshot
+User=mc
+Group=mc
+ExecStart=/home/mc/backup.sh
+Nice=10
+IOSchedulingClass=idle

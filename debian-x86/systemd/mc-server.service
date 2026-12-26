@@ -1,0 +1,23 @@
+[Unit]
+Description=Minecraft Java 26.4.1 Fabric Survival Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mc
+Group=mc
+WorkingDirectory=/home/mc/server
+ExecStart=/home/mc/server/start.sh
+ExecStop=/home/mc/server/stop.sh
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+Nice=5
+CPUQuota=280%
+MemoryHigh=4200M
+MemoryMax=4600M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

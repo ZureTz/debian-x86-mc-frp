@@ -1,0 +1,113 @@
+{
+  "minecraft": "26.4.1",
+  "fabric_loader": "0.20.1",
+  "java_required": "25",
+  "frp": "0.72.1",
+  "mods": [
+    {
+      "slug": "chunky",
+      "category": "performance",
+      "filename": "Chunky-Fabric-1.5.123.jar",
+      "size_bytes": 455338,
+      "sha512": "adb09d4569c920da284b905524ea04b0934d46ef7f24cbe2cf8a6cf0dd9baf104d2ecbe20f1f3d1f691a9bf1fd37e92d2294b95aa9644c404296bfbd2e1ef470"
+    },
+    {
+      "slug": "fallingtree",
+      "category": "qol",
+      "filename": "FallingTree-26.4.1-25.jar",
+      "size_bytes": 494158,
+      "sha512": "c3bfcaf23c4f3e8290240b0acdc76837b8bba01bcb4c44dbd00f95bce62d68c58e8ea09e843fa6cc63d59146076f859d4b7cd6ae8e14db7f5810bf1bf1a5fe59"
+    },
+    {
+      "slug": "alternate-current",
+      "category": "performance",
+      "filename": "alternate-current-mc26.4-1.9.0.jar",
+      "size_bytes": 51796,
+      "sha512": "a03bf7b7e301f791c2b21a08e2fb7e7d66068d82f9216bcb21a151db484a684ded883bcdfae8b742a92b42f63d8bc1c9a4bcfd29079b23be90cd331494d4ea94"
+    },
+    {
+      "slug": "easyauth",
+      "category": "security",
+      "filename": "easyauth-mc26.4-3.5.3.jar",
+      "size_bytes": 24229997,
+      "sha512": "867ee7212372e83944b0ad4353a2ce96ce6be208be31a6a300becc64e1798b8a3628856bfc457f205839f4826120308cc12f2d4574982774826c844618c6edea"
+    },
+    {
+      "slug": "fabric-api",
+      "category": "library",
+      "filename": "fabric-api-0.170.1+26.4.1.jar",
+      "size_bytes": 1846734,
+      "sha512": "376b56e67cd1fba6d07580b5fe905e7a8ae9b624aa19ea5014cee05e077c72153f50a03b6c23dc8f3f28069c86418260149201a787eb21a7aed4c07852d0f5f4"
+    },
+    {
+      "slug": "fabric-language-kotlin",
+      "category": "library",
+      "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+      "size_bytes": 8344584,
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7"
+    },
+    {
+      "slug": "ferrite-core",
+      "category": "performance",
+      "filename": "ferritecore-9.0.0-fabric.jar",
+      "size_bytes": 72677,
+      "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584"
+    },
+    {
+      "slug": "universal-graves",
+      "category": "qol",
+      "filename": "graves-3.14.1+26.4.1.jar",
+      "size_bytes": 770935,
+      "sha512": "e1992b11fe2f77ac585974cf43888d58b4f389408ecad3c52ae5212487392f8973610953e4379f9d4704eb7a92103ee926e9bb87c828cb64a95649f5f6b09f83"
+    },
+    {
+      "slug": "jamlib",
+      "category": "library",
+      "filename": "jamlib-fabric-2.3.3-26.4.x.jar",
+      "size_bytes": 265364,
+      "sha512": "dd0ea2653fb128863289d2621d36ed4683572f73dcf421647d2c127f95508f4774d58bd6663d3e893f863b839f5d88c5131cf378681fe56d28de6830ad77566f"
+    },
+    {
+      "slug": "ledger",
+      "category": "security",
+      "filename": "ledger-1.3.26.jar",
+      "size_bytes": 20045380,
+      "sha512": "586abaa758961d651efc164688c2bc67e2f115b5f611b4b7f58d0f90cf604e0b77b3c11b63d0b511133ba14dd97fdb9d9fba7388343c6c2c95bbd9a3890029c7"
+    },
+    {
+      "slug": "lithium",
+      "category": "performance",
+      "filename": "lithium-fabric-0.27.1+mc26.4.jar",
+      "size_bytes": 926695,
+      "sha512": "fa48f8b2626f186eb8764dd29e946f489e0b158696e69e1626a204b0036d1d95964f50f774ab18097ed4b71ffeafd6b9d1b1fb8ca10eaa1eec10d1ca2b2599a"
+    },
+    {
+      "slug": "polymer",
+      "category": "library",
+      "filename": "polymer-bundled-0.19.1+26.4.1.jar",
+      "size_bytes": 1446929,
+      "sha512": "7e61f6bb7bfa8c02de8d23485debdb1943c5899dbff00ba471c076a71187bc70cd7caf94e86c4d445380a7ab72f477e8eb0f715f8fecf6c0f630c8de1234db0f"
+    },
+    {
+      "slug": "rightclickharvest",
+      "category": "qol",
+      "filename": "rightclickharvest-fabric-4.7.2-26.4.x.jar",
+      "size_bytes": 279836,
+      "sha512": "e127edd5f7422c5e62e5da798f83f69e4e836150daa3693f25347eea4c3110f6739ebd72fd4566da780408073dbbef17463124915a71fa1b2d0bb53c38685eb1"
+    },
+    {
+      "slug": "servercore",
+      "category": "performance",
+      "filename": "servercore-fabric-1.6.2+26.4.1.jar",
+      "size_bytes": 890843,
+      "sha512": "9844b594f8233f4f2ba267a218cd79b767eac5bf2cb29a61fc5fe52d3ba71806508903e94ec45dbef0ef340d489efa2c9dd0acbea9402eecd75eef25ab17573d"
+    },
+    {
+      "slug": "spark",
+      "category": "performance",
+      "filename": "spark-1.10.203-fabric.jar",
+      "size_bytes": 4940564,
+      "sha512": "c30c03a97c2ddb2d7fda467d3f74f200477491fd031f047eebc1263cc4482b55b15e16a14312e38a693e14333f1e118ad3083e00134967537f1bb6c000e845d7"
+    }
+  ]
+}
