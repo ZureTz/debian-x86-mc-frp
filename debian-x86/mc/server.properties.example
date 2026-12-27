@@ -3,6 +3,7 @@ server-port=25565
 motd=Debian-x86 Survival (Fabric 26.4.1)
 gamemode=survival
 difficulty=normal
+allow-flight=true
 max-players=10
 online-mode=false
 enforce-secure-profile=false
