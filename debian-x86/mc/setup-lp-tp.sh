@@ -18,6 +18,7 @@ run_lp() {
 echo "==> Configuring default group (/tp + map teleport)..."
 run_lp "group default permission set minecraft.command.tp true"
 run_lp "group default permission set minecraft.command.teleport true"
+run_lp "group default permission set minecraft.commands.entity_selectors true"
 run_lp "group default permission set minecraft.selector true"
 
 # Restrict selectors: allow self + player destination, deny @e entities and force-moving other players
@@ -36,6 +37,7 @@ echo "==> Configuring admin group (weight 100) for OP user '${ADMIN_USER}'..."
 run_lp "creategroup admin" || true
 run_lp "group admin setweight 100"
 run_lp "group admin permission set minecraft.command.* true"
+run_lp "group admin permission set minecraft.commands.entity_selectors true"
 run_lp "group admin permission set minecraft.selector true"
 run_lp "group admin permission set minecraft.selector.* true"
 run_lp "group admin permission set minecraft.selector.entity.* true"
