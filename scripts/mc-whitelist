@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Remote/local wrapper for mc-whitelist.
+# - On debian-x86: runs /usr/local/bin/mc-whitelist directly.
+# - On Mac / remote workstation: forwards commands over SSH to debian-x86.
+#
+# Usage:
+#   ./scripts/mc-whitelist list
+#   ./scripts/mc-whitelist add Alice Bob
+#   ./scripts/mc-whitelist add Alice --op
+#   ./scripts/mc-whitelist rm Alice
+#   ./scripts/mc-whitelist sync
+#   ./scripts/mc-whitelist reset-pw Alice
+#   ./scripts/mc-whitelist -H my-ssh-host list
+
+SSH_HOST="${MC_SSH_HOST:-debian-x86}"
+
+if [ "${1:-}" = "-H" ] || [ "${1:-}" = "--host" ]; then
+  if [ $# -lt 2 ]; then
+    echo "Usage: $0 [-H <ssh-host>] <list|add|rm|op|deop|sync|reset-pw> [args...]" >&2
+    exit 1
+  fi
+  SSH_HOST="$2"
+  shift 2
+fi
+
+if [ -x /usr/local/bin/mc-whitelist ] && [ -f /home/mc/server/mc-whitelist.py ]; then
+  exec /usr/local/bin/mc-whitelist "$@"
+fi
+
+if [ $# -eq 0 ]; then
+  exec ssh -o ConnectTimeout=8 "${SSH_HOST}" "/usr/local/bin/mc-whitelist --help"
+fi
+
+REMOTE_ARGS=""
+for arg in "$@"; do
+  printf -v q '%q' "$arg"
+  REMOTE_ARGS+=" ${q}"
+done
+
+exec ssh -o ConnectTimeout=8 "${SSH_HOST}" "/usr/local/bin/mc-whitelist${REMOTE_ARGS}"

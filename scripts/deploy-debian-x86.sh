@@ -51,6 +51,7 @@ printf 'RCON_HOST=127.0.0.1\nRCON_PORT=25575\nRCON_PASSWORD=%s\n' "${RCON_PASSWO
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/start.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/start.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/stop.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/stop.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/mc-cmd.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-cmd.sh"
+ssh "${SSH_HOST}" "sudo tee /home/mc/server/mc-whitelist.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-whitelist.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/backup.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/backup.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/nightly-pregen.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/nightly-pregen.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/main.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/main.conf"
@@ -85,7 +86,17 @@ set -euo pipefail
 chown -R mc:mc /home/mc
 chmod 640 /home/mc/server/server.properties /home/mc/server/.rcon_env /home/mc/frp/frpc.toml
 chmod 750 /home/mc/server/start.sh /home/mc/server/stop.sh /home/mc/backup.sh /home/mc/nightly-pregen.py
-chmod 755 /home/mc/server/mc-cmd.sh
+chmod 755 /home/mc/server/mc-cmd.sh /home/mc/server/mc-whitelist.py
+cat > /usr/local/bin/mc-whitelist <<'WRAP'
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "$(id -un)" = "mc" ]; then
+  exec /home/mc/server/mc-whitelist.py "$@"
+else
+  exec sudo -u mc /home/mc/server/mc-whitelist.py "$@"
+fi
+WRAP
+chmod 755 /usr/local/bin/mc-whitelist
 systemctl daemon-reload
 systemctl enable --now mc-server.service frpc-mc.service mc-backup.timer mc-pregen.timer
 systemctl is-active mc-server.service frpc-mc.service mc-backup.timer mc-pregen.timer

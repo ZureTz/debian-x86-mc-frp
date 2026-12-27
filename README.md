@@ -48,6 +48,7 @@ flowchart LR
 │   │   ├── start.sh                      # Java 25 G1GC 启动脚本
 │   │   ├── stop.sh                       # RCON 优雅停服脚本
 │   │   ├── mc-cmd.sh                     # 无第三方依赖的 Python RCON 客户端
+│   │   ├── mc-whitelist.py               # 离线服安全白名单/OP/密码重置 CLI（自动算离线 UUID v3）
 │   │   ├── backup.sh                     # RCON 一致性热备份脚本
 │   │   ├── nightly-pregen.py             # 每日凌晨智能跟踪玩家足迹的 Chunky 预生成脚本
 │   │   ├── easyauth/
@@ -74,6 +75,7 @@ flowchart LR
     ├── configure-dh.py                   # Distant Horizons 3.5.0 资源与带宽限流配置脚本
     ├── deploy-debian-beijing.sh          # 北京端 frps 一键部署脚本
     ├── deploy-debian-x86.sh              # debian-x86 端 MC + frpc + 备份一键部署脚本
+    ├── mc-whitelist                      # Mac/本机通用白名单快速 CLI（远端自动走 SSH 转发）
     └── probe-mc-slp.py                   # 公网 Minecraft Server List Ping (SLP) 探测脚本
 ```
 
@@ -122,15 +124,14 @@ flowchart LR
 ## 日常运维命令（在 `debian-x86` 执行）
 
 ```bash
-# 白名单与 OP 管理
-/home/mc/server/mc-cmd.sh "whitelist add <玩家ID>"
-/home/mc/server/mc-cmd.sh "whitelist remove <玩家ID>"
-/home/mc/server/mc-cmd.sh "whitelist list"
-/home/mc/server/mc-cmd.sh "op <玩家ID>"
-
-# EasyAuth 密码管理（玩家首次进服 /register <密码> <密码>，后续 /login <密码>）
-/home/mc/server/mc-cmd.sh "auth unregister <玩家ID>"
-/home/mc/server/mc-cmd.sh "auth register <玩家ID> <新密码>"
+# 快速白名单 / OP / EasyAuth 密码管理（自动计算离线 UUID v3 并热重载，避免正版同名冲突）
+# 在 debian-x86 直接执行 `mc-whitelist ...`，在 Mac 本机执行 `./scripts/mc-whitelist ...`：
+mc-whitelist list                         # 查看白名单、UUID、OP 与在线状态
+mc-whitelist add Alice Bob                # 一次加多人到白名单并自动热重载
+mc-whitelist add Alice --op               # 加白名单并设为 4 级 OP
+mc-whitelist rm Alice                     # 移出白名单
+mc-whitelist sync                         # 体检并自动修复误写入的正版 UUID v4
+mc-whitelist reset-pw Alice               # 重置玩家 EasyAuth 密码（允许重新 /register）
 
 # 自定义皮肤（SkinRestorer，玩家在游戏内聊天框执行）
 # /skin set web classic "<PNG图片直链>"   # 宽臂自定义皮肤
