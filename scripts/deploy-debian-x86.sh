@@ -52,6 +52,7 @@ ssh "${SSH_HOST}" "sudo tee /home/mc/server/start.sh >/dev/null" < "${REPO_ROOT}
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/stop.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/stop.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/mc-cmd.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-cmd.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/backup.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/backup.sh"
+ssh "${SSH_HOST}" "sudo tee /home/mc/nightly-pregen.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/nightly-pregen.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/main.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/main.conf"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/extended.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/extended.conf"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/skinrestorer/config.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/skinrestorer/config.json"
@@ -74,7 +75,7 @@ sed \
   "${REPO_ROOT}/debian-x86/frp/frpc.toml.example" \
   | ssh "${SSH_HOST}" "sudo tee /home/mc/frp/frpc.toml >/dev/null"
 
-for unit in mc-server.service frpc-mc.service mc-backup.service mc-backup.timer; do
+for unit in mc-server.service frpc-mc.service mc-backup.service mc-backup.timer mc-pregen.service mc-pregen.timer; do
   ssh "${SSH_HOST}" "sudo tee /etc/systemd/system/${unit} >/dev/null" < "${REPO_ROOT}/debian-x86/systemd/${unit}"
 done
 
@@ -83,11 +84,11 @@ ssh "${SSH_HOST}" 'sudo bash -s' <<'EOF'
 set -euo pipefail
 chown -R mc:mc /home/mc
 chmod 640 /home/mc/server/server.properties /home/mc/server/.rcon_env /home/mc/frp/frpc.toml
-chmod 750 /home/mc/server/start.sh /home/mc/server/stop.sh /home/mc/backup.sh
+chmod 750 /home/mc/server/start.sh /home/mc/server/stop.sh /home/mc/backup.sh /home/mc/nightly-pregen.py
 chmod 755 /home/mc/server/mc-cmd.sh
 systemctl daemon-reload
-systemctl enable --now mc-server.service frpc-mc.service mc-backup.timer
-systemctl is-active mc-server.service frpc-mc.service mc-backup.timer
+systemctl enable --now mc-server.service frpc-mc.service mc-backup.timer mc-pregen.timer
+systemctl is-active mc-server.service frpc-mc.service mc-backup.timer mc-pregen.timer
 EOF
 
 echo "==> Step 6: Applying Distant Horizons tuning once DistantHorizons.toml is generated..."

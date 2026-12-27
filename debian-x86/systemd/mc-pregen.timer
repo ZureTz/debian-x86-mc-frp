@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Early-Morning Smart Chunky Pregeneration Timer
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+RandomizedDelaySec=120
+Persistent=false
+
+[Install]
+WantedBy=timers.target

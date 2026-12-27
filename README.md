@@ -28,8 +28,9 @@ flowchart LR
 4. **公网离线服安全加固**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
    - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
-5. **每日自动热备份**：
+5. **每日自动热备份与智能凌晨预生成**：
    - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/`（自动排除可再生的 `DistantHorizons.sqlite*` 缓存）→ `save-on`，自动保留最近 7 天归档。
+   - `mc-pregen.timer` 每日 `05:00` 错峰启动（`Persistent=false` 防白天重启误触），自动解析所有玩家 NBT 坐标与床位/重生点（`Pos` + `respawn`），仅针对玩家探索到未覆盖边缘的新区域运行 Chunky 预生成（主世界 `2000` 格、下界 `1000` 格、末地 `1500` 格），原地不动则自动跳过；具备玩家上线即中止、90 分钟限时与 30 GiB 磁盘下限保护。
 
 ---
 
@@ -48,6 +49,7 @@ flowchart LR
 │   │   ├── stop.sh                       # RCON 优雅停服脚本
 │   │   ├── mc-cmd.sh                     # 无第三方依赖的 Python RCON 客户端
 │   │   ├── backup.sh                     # RCON 一致性热备份脚本
+│   │   ├── nightly-pregen.py             # 每日凌晨智能跟踪玩家足迹的 Chunky 预生成脚本
 │   │   ├── easyauth/
 │   │   │   ├── main.conf                 # EasyAuth 主配置（已针对 FRP 禁用同 IP 免密）
 │   │   │   └── extended.conf             # EasyAuth 扩展安全配置
@@ -59,7 +61,9 @@ flowchart LR
 │       ├── mc-server.service             # 带 CPU/内存限制的 MC 服务单元
 │       ├── frpc-mc.service               # FRP 客户端服务单元
 │       ├── mc-backup.service             # 备份服务单元
-│       └── mc-backup.timer               # 每日 04:30 备份定时器
+│       ├── mc-backup.timer               # 每日 04:30 备份定时器
+│       ├── mc-pregen.service             # 智能预生成服务单元
+│       └── mc-pregen.timer               # 每日 05:00 智能预生成定时器
 ├── debian-beijing/
 │   ├── frp/
 │   │   └── frps.toml.example             # 北京公网端 FRP 服务端模板（强制 TLS）
@@ -143,8 +147,13 @@ flowchart LR
 /home/mc/server/mc-cmd.sh "chunky start"
 /home/mc/server/mc-cmd.sh "chunky progress"
 
+# 查看/试跑每日凌晨智能预生成（dry-run 不启动真实任务）
+sudo -u mc /home/mc/nightly-pregen.py --dry-run
+systemctl list-timers mc-backup.timer mc-pregen.timer
+
 # 服务控制与手动备份
 sudo journalctl -u mc-server -f
+sudo journalctl -u mc-pregen -n 50 --no-pager
 sudo systemctl restart mc-server
 sudo systemctl start mc-backup.service
 ```

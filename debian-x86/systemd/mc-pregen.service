@@ -1,0 +1,12 @@
+[Unit]
+Description=Nightly Smart Chunky Pregeneration Around Player-Explored Areas
+After=mc-server.service
+
+[Service]
+Type=oneshot
+User=mc
+Group=mc
+ExecStart=/home/mc/nightly-pregen.py
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=6000
