@@ -29,6 +29,8 @@ TARGET_SLUGS = [
     "universal-graves",
     "fallingtree",
     "rightclickharvest",
+    "the-block-keeps-ticking",
+    "ecl",
     "ledger",
 ]
 

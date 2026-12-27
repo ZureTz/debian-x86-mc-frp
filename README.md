@@ -23,7 +23,7 @@ flowchart LR
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
 3. **纯服务端优化、远景 LOD、皮肤、权限与小改善（原版客户端零门槛）**：
-   - 全部 19 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；离线默认皮肤通过 `SkinRestorer` 统一设为正版经典 **Steve** 并支持玩家自定义 PNG/正版皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送。
+   - 全部 21 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；离线默认皮肤通过 `SkinRestorer` 统一设为正版经典 **Steve** 并支持玩家自定义 PNG/正版皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `The Block Keeps Ticking` 与 `ECL` 支持远离后熔炉/农田时间补算与指定区块常驻加载。
    - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
 4. **公网离线服安全加固**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
@@ -41,7 +41,7 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   └── mods-manifest.json                # 19 个已装纯服务端 Mod 的版本与 SHA-512 清单
+│   └── mods-manifest.json                # 21 个已装纯服务端 Mod 的版本与 SHA-512 清单
 ├── debian-x86/
 │   ├── mc/
 │   │   ├── server.properties.example     # MC 服务端配置模板
@@ -100,6 +100,8 @@ flowchart LR
 | 生存小改善 | **Universal Graves** | `3.14.1+26.4.1` | 死亡生成安全墓碑防装备消失 |
 | 生存小改善 | **FallingTree** | `26.4.1-25` | 砍树连锁 |
 | 生存小改善 | **RightClickHarvest** | `4.7.2-26.4.x` | 右键收割农作物并自动补种 |
+| 生存小改善 | **The Block Keeps Ticking** | `1.3.1` | 离线区块熔炉/酿造台/篝火/农作物/树苗/被动生物时间补算（零后台 CPU 负载） |
+| 生存小改善 | **ECL (Easy Chunk Loader)** | `0.2+mod` | 游戏内 `/trigger ecl` 菜单自助开关当前区块真常驻加载，适配漏斗熔炉组与红石合成器流水线 |
 | 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin | 见 manifest | 自动解析的必需前置库 |
 
 ---
@@ -140,6 +142,9 @@ mc-whitelist reset-pw Alice               # 重置玩家 EasyAuth 密码（允�
 # /skin set web slim "<PNG图片直链>"      # 细臂自定义皮肤
 # /skin set mojang <正版玩家名>           # 套用正版皮肤
 # /skin set collection steve              # 切回默认经典 Steve
+
+# 区块常驻加载（ECL，玩家在游戏内聊天框执行）
+# /trigger ecl                            # 打开可点击菜单：添加/移除当前区块强加载、开关常驻雷达提示
 
 # 闲时预生成区块（减少探索跑图时的 CPU 尖峰，支持 pause/continue/limit/trim）
 /home/mc/server/mc-cmd.sh "chunky quiet 60"

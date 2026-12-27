@@ -40,6 +40,13 @@
       "sha512": "867ee7212372e83944b0ad4353a2ce96ce6be208be31a6a300becc64e1798b8a3628856bfc457f205839f4826120308cc12f2d4574982774826c844618c6edea"
     },
     {
+      "slug": "ecl",
+      "category": "qol",
+      "filename": "ecl-0.2.jar",
+      "size_bytes": 16111,
+      "sha512": "0b505a0ac04f85d63875440096ae853ecceabeae56505497501353facd3696b9eef6787a6d1a7c91fe7fb35523e07f7577a3d963f621bad72ca1ebeafb080e1b"
+    },
+    {
       "slug": "fabric-api",
       "category": "library",
       "filename": "fabric-api-0.170.1+26.4.1.jar",
@@ -129,6 +136,13 @@
       "filename": "spark-1.10.203-fabric.jar",
       "size_bytes": 4940564,
       "sha512": "c30c03a97c2ddb2d7fda467d3f74f200477491fd031f047eebc1263cc4482b55b15e16a14312e38a693e14333f1e118ad3083e00134967537f1bb6c000e845d7"
+    },
+    {
+      "slug": "the-block-keeps-ticking",
+      "category": "qol",
+      "filename": "the_block_keeps_ticking-fabric-26.4.1-1.3.1.jar",
+      "size_bytes": 181728,
+      "sha512": "0d78940e73043ef03300e7b51abd37ac05352bfae6410b6301ba1bf518effd62d411b81992809475564f4c099146c3d8061a56c3c4e58cf1281c9b44b650712d"
     },
     {
       "slug": "vanilla-permissions",
