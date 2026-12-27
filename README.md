@@ -22,8 +22,8 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **纯服务端优化、远景 LOD、皮肤、权限与小改善（原版客户端零门槛）**：
-   - 全部 21 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `The Block Keeps Ticking` 与 `ECL` 支持远离后熔炉/农田时间补算与指定区块常驻加载。
+3. **纯服务端优化、远景 LOD、地图全员位置、皮肤、权限与小改善（原版客户端零门槛）**：
+   - 全部 23 个 Mod 均为纯服务端或客户端可选（Server-Side / Client-Optional），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；安装了 Xaero's World Map / Minimap 的玩家可实时看到全员位置与头像（`everyone_tracks_everyone = true`，同时禁用 `register_status_effects` / `register_minimap_status_effects` 确保纯原版客户端注册表零冲突，并在 `EasyAuth` 的 `allowed-custom-packets` 放行登录前握手通道）；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `The Block Keeps Ticking` 与 `ECL` 支持远离后熔炉/农田时间补算与指定区块常驻加载。
    - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
 4. **公网离线服安全加固**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
@@ -41,7 +41,7 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   └── mods-manifest.json                # 21 个已装纯服务端 Mod 的版本与 SHA-512 清单
+│   └── mods-manifest.json                # 23 个已装服务端/可选 Mod 的版本与 SHA-512 清单
 ├── debian-x86/
 │   ├── mc/
 │   │   ├── server.properties.example     # MC 服务端配置模板
@@ -55,8 +55,12 @@ flowchart LR
 │   │   ├── easyauth/
 │   │   │   ├── main.conf                 # EasyAuth 主配置（已针对 FRP 禁用同 IP 免密）
 │   │   │   └── extended.conf             # EasyAuth 扩展安全配置
-│   │   └── skinrestorer/
-│   │       └── config.json               # SkinRestorer 简体中文与默认经典 Steve 皮肤配置
+│   │   ├── skinrestorer/
+│   │   │   └── config.json               # SkinRestorer 简体中文与默认经典 Steve 皮肤配置
+│   │   └── xaero/
+│   │       ├── lib-common.cfg            # XaeroLib 配置（开启 everyone_tracks_everyone）
+│   │       ├── world-map-common.cfg      # Xaero World Map 配置（禁用自定义状态效果保原版兼容）
+│   │       └── minimap-common.cfg        # Xaero Minimap 配置（禁用自定义状态效果保原版兼容）
 │   ├── frp/
 │   │   └── frpc.toml.example             # FRP 客户端配置模板
 │   └── systemd/
@@ -92,6 +96,7 @@ flowchart LR
 | 性能优化 | **Alternate Current** | `1.9.0` | 高效红石粉更新算法 |
 | 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
 | 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比、200 Mbps 下设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
+| 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果保持纯原版兼容；`EasyAuth` 放行登录前握手通道 `xaeroworldmap:` / `xaerominimap:` / `xaerolib:` / `distanthorizons:`） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
 | 登录认证 | **EasyAuth** | `3.5.3` | 离线服账号密码登录（`/register`、`/login`） |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |

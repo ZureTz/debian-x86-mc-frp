@@ -150,6 +150,20 @@
       "filename": "vanilla-permissions-0.4.1+26.4.jar",
       "size_bytes": 91377,
       "sha512": "50282d902713dfbce4116ff3763c4f403fa3f50b45418e582dcd2c5107549943be702af29777d21ef96e2fd7bcb3956495ec3ff3068aae2f30d8c5c0502116bf"
+    },
+    {
+      "slug": "xaeros-minimap",
+      "category": "map",
+      "filename": "xaerominimap-fabric-26.4-26.6.4.jar",
+      "size_bytes": 2214130,
+      "sha512": "b1e70dd1cc21a1e23e593f7ba32eb6ee11c596b8b501f9341fad7c774c0e1590f51c429c599fb7c9cc3b051a88552a40e2a86cf81fac3eb7a8d8c6832cceaa65"
+    },
+    {
+      "slug": "xaeros-world-map",
+      "category": "map",
+      "filename": "xaeroworldmap-fabric-26.4-1.47.5.jar",
+      "size_bytes": 1479621,
+      "sha512": "b1962ad227bedc3249bd0cf536f5b22f020a80eb8af15a7e2ed81a98842484723d93a78aab115a9d3933a01e683bcf7896e30f8a4e9b0a898228e08b2de32378"
     }
   ]
 }

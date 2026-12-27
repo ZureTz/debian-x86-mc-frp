@@ -32,6 +32,8 @@ TARGET_SLUGS = [
     "the-block-keeps-ticking",
     "ecl",
     "ledger",
+    "xaeros-world-map",
+    "xaeros-minimap",
 ]
 
 
