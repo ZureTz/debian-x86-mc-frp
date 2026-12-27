@@ -23,7 +23,7 @@ flowchart LR
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
 3. **纯服务端优化、远景 LOD、皮肤、权限与小改善（原版客户端零门槛）**：
-   - 全部 21 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；离线默认皮肤通过 `SkinRestorer` 统一设为正版经典 **Steve** 并支持玩家自定义 PNG/正版皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `The Block Keeps Ticking` 与 `ECL` 支持远离后熔炉/农田时间补算与指定区块常驻加载。
+   - 全部 21 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `The Block Keeps Ticking` 与 `ECL` 支持远离后熔炉/农田时间补算与指定区块常驻加载。
    - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
 4. **公网离线服安全加固**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
@@ -95,7 +95,7 @@ flowchart LR
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
 | 登录认证 | **EasyAuth** | `3.5.3` | 离线服账号密码登录（`/register`、`/login`） |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
-| 皮肤管理 | **SkinRestorer** | `2.11.1+26.4-fabric` | 纯服务端换肤（默认经典 Steve，支持 `/skin set web` 自定义 PNG 与 `/skin set mojang`） |
+| 皮肤管理 | **SkinRestorer** | `2.11.1+26.4-fabric` | 纯服务端换肤（优先拉取正版皮肤与披风，非正版回退经典 Steve，支持 `/skin set web` 自定义 PNG 与 `/skin set mojang`） |
 | 安全审计 | **Ledger** | `1.3.26` | 方块/容器操作记录与回滚 |
 | 生存小改善 | **Universal Graves** | `3.14.1+26.4.1` | 死亡生成安全墓碑防装备消失 |
 | 生存小改善 | **FallingTree** | `26.4.1-25` | 砍树连锁 |
