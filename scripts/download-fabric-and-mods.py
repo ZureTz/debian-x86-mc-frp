@@ -23,6 +23,7 @@ TARGET_SLUGS = [
     "distanthorizons",
     "spark",
     "easyauth",
+    "skinrestorer",
     "universal-graves",
     "fallingtree",
     "rightclickharvest",
@@ -133,6 +134,28 @@ def main():
                     queue.append(dep_pid)
 
     print(f"Done. Total verified jars in {MODS_DIR}: {len(os.listdir(MODS_DIR))}", flush=True)
+
+    # 3. Extract official classic wide Steve skin PNG from Mojang client jar for SkinRestorer
+    skins_dir = os.path.join(SERVER_DIR, "config", "skinrestorer", "skins")
+    steve_png = os.path.join(skins_dir, "steve.png")
+    if not os.path.exists(steve_png):
+        os.makedirs(skins_dir, exist_ok=True)
+        manifest = curl_fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
+        vinfo = [x for x in manifest["versions"] if x["id"] == MC_VER][0]
+        vmeta = curl_fetch(vinfo["url"])
+        client_url = vmeta["downloads"]["client"]["url"]
+        tmp_client = os.path.join(skins_dir, ".client.jar.tmp")
+        try:
+            print(f"Extracting official wide/steve.png from Mojang {MC_VER} client jar...", flush=True)
+            curl_fetch(client_url, dest=tmp_client)
+            with zipfile.ZipFile(tmp_client) as zf:
+                target = [n for n in zf.namelist() if n.endswith("wide/steve.png")][0]
+                with open(steve_png, "wb") as out:
+                    out.write(zf.read(target))
+            print(f"Saved official Steve skin to {steve_png}", flush=True)
+        finally:
+            if os.path.exists(tmp_client):
+                os.remove(tmp_client)
 
 
 if __name__ == "__main__":

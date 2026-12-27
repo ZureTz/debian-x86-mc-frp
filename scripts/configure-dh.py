@@ -7,27 +7,30 @@ import tomllib
 CONFIG_PATH = sys.argv[1] if len(sys.argv) > 1 else "/home/mc/server/config/DistantHorizons.toml"
 
 # Tuned for Intel N100 (4C4T, systemd CPUQuota=280%) + 200 Mbps Beijing VPS reverse proxy
+# Dynamic player-following LOD generation: generationMaxChunkRadius=0 removes fixed radius cap.
 UPDATES = {
     "server": {
         "synchronizeOnLoad": "true",
         "enableRealTimeUpdates": "true",
-        "realTimeUpdateDistanceRadiusInChunks": "128",
-        "maxGenerationRequestDistance": "192",
-        "maxSyncOnLoadRequestDistance": "192",
-        "generationRequestRateLimit": "8",
-        "syncOnLoadRateLimit": "50",
+        "realTimeUpdateDistanceRadiusInChunks": "256",
+        "maxGenerationRequestDistance": "384",
+        "maxSyncOnLoadRequestDistance": "384",
+        "generationRequestRateLimit": "25",
+        "syncOnLoadRateLimit": "60",
         "playerBandwidthLimit": "1000",
         "globalBandwidthLimit": "2500",
         "savedLodsOnly": "false",
     },
     "common.multiThreading": {
-        "numberOfThreads": "1",
-        "threadRunTimeRatio": '"0.5"',
+        "numberOfThreads": "2",
+        "threadRunTimeRatio": '"0.75"',
     },
     "common.worldGenerator": {
         "limitIfServerUnhealthy": "true",
         "generatorPlan": '"SURFACE_THEN_CHUNKS"',
-        "generationMaxChunkRadius": "256",
+        "chunkGeneratorMode": '"FEATURES"',
+        "generationMaxChunkRadius": "0",
+        "pauseIfMovingQuickly": "false",
     },
 }
 

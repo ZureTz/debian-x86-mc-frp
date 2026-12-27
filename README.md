@@ -22,8 +22,8 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **纯服务端优化、远景 LOD 与小改善（原版客户端零门槛）**：
-   - 全部 16 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动同步远景 LOD。
+3. **纯服务端优化、远景 LOD、皮肤与小改善（原版客户端零门槛）**：
+   - 全部 17 个 Mod 均为纯服务端（Server-Side Only），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；离线默认皮肤通过 `SkinRestorer` 统一设为正版经典 **Steve** 并支持玩家自定义 PNG/正版皮肤。
    - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
 4. **公网离线服安全加固**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
@@ -40,7 +40,7 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   └── mods-manifest.json                # 16 个已装纯服务端 Mod 的版本与 SHA-512 清单
+│   └── mods-manifest.json                # 17 个已装纯服务端 Mod 的版本与 SHA-512 清单
 ├── debian-x86/
 │   ├── mc/
 │   │   ├── server.properties.example     # MC 服务端配置模板
@@ -48,9 +48,11 @@ flowchart LR
 │   │   ├── stop.sh                       # RCON 优雅停服脚本
 │   │   ├── mc-cmd.sh                     # 无第三方依赖的 Python RCON 客户端
 │   │   ├── backup.sh                     # RCON 一致性热备份脚本
-│   │   └── easyauth/
-│   │       ├── main.conf                 # EasyAuth 主配置（已针对 FRP 禁用同 IP 免密）
-│   │       └── extended.conf             # EasyAuth 扩展安全配置
+│   │   ├── easyauth/
+│   │   │   ├── main.conf                 # EasyAuth 主配置（已针对 FRP 禁用同 IP 免密）
+│   │   │   └── extended.conf             # EasyAuth 扩展安全配置
+│   │   └── skinrestorer/
+│   │       └── config.json               # SkinRestorer 简体中文与默认经典 Steve 皮肤配置
 │   ├── frp/
 │   │   └── frpc.toml.example             # FRP 客户端配置模板
 │   └── systemd/
@@ -82,9 +84,10 @@ flowchart LR
 | 性能优化 | **ServerCore** | `1.6.2+26.4.1` | 动态视距、实体激活与刷怪调优 |
 | 性能优化 | **Alternate Current** | `1.9.0` | 高效红石粉更新算法 |
 | 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
-| 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端远景 LOD 同步（已针对 N100 限 1 线程/50% 占比，200 Mbps 带宽设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
+| 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比、200 Mbps 下设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
 | 登录认证 | **EasyAuth** | `3.5.3` | 离线服账号密码登录（`/register`、`/login`） |
+| 皮肤管理 | **SkinRestorer** | `2.11.1+26.4-fabric` | 纯服务端换肤（默认经典 Steve，支持 `/skin set web` 自定义 PNG 与 `/skin set mojang`） |
 | 安全审计 | **Ledger** | `1.3.26` | 方块/容器操作记录与回滚 |
 | 生存小改善 | **Universal Graves** | `3.14.1+26.4.1` | 死亡生成安全墓碑防装备消失 |
 | 生存小改善 | **FallingTree** | `26.4.1-25` | 砍树连锁 |
@@ -125,16 +128,20 @@ flowchart LR
 /home/mc/server/mc-cmd.sh "auth unregister <玩家ID>"
 /home/mc/server/mc-cmd.sh "auth register <玩家ID> <新密码>"
 
-# 闲时预生成区块与远景 LOD（减少探索跑图时的 CPU 尖峰）
+# 自定义皮肤（SkinRestorer，玩家在游戏内聊天框执行）
+# /skin set web classic "<PNG图片直链>"   # 宽臂自定义皮肤
+# /skin set web slim "<PNG图片直链>"      # 细臂自定义皮肤
+# /skin set mojang <正版玩家名>           # 套用正版皮肤
+# /skin set collection steve              # 切回默认经典 Steve
+
+# 闲时预生成区块（减少探索跑图时的 CPU 尖峰，支持 pause/continue/limit/trim）
+/home/mc/server/mc-cmd.sh "chunky quiet 60"
 /home/mc/server/mc-cmd.sh "chunky world minecraft:overworld"
 /home/mc/server/mc-cmd.sh "chunky shape circle"
 /home/mc/server/mc-cmd.sh "chunky center 0 0"
-/home/mc/server/mc-cmd.sh "chunky radius 2000"
+/home/mc/server/mc-cmd.sh "chunky radius 4000"
 /home/mc/server/mc-cmd.sh "chunky start"
 /home/mc/server/mc-cmd.sh "chunky progress"
-# Distant Horizons 远景 LOD 预生成（可选，在 Chunky 完成后扩展更远地平线）
-/home/mc/server/mc-cmd.sh "dh pregen start minecraft:overworld 0 0 192"
-/home/mc/server/mc-cmd.sh "dh pregen status"
 
 # 服务控制与手动备份
 sudo journalctl -u mc-server -f
