@@ -28,7 +28,7 @@ cleanup() {
 trap cleanup EXIT
 
 ITEMS=(world)
-for f in whitelist.json ops.json banned-players.json banned-ips.json server.properties config EasyAuth; do
+for f in whitelist.json ops.json banned-players.json banned-ips.json server.properties config EasyAuth mods/luckperms; do
   if [ -e "${SERVER_DIR}/${f}" ]; then
     ITEMS+=("${f}")
   fi

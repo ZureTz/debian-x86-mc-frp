@@ -89,6 +89,13 @@
       "sha512": "fa48f8b2626f186eb8764dd29e946f489e0b158696e69e1626a204b0036d1d95964f50f774ab18097ed4b71ffeafd6b9d1b1fb8ca10eaa1eec10d1ca2b2599a"
     },
     {
+      "slug": "luckperms",
+      "category": "permissions",
+      "filename": "LuckPerms-Fabric-5.5.98.jar",
+      "size_bytes": 1637643,
+      "sha512": "9eb2128ae3fc8ec4224f978b49925744c938fa3570c81e9df11edd3f0e1b61eed740f1971f9b9bd898ed0db88e63a251c690d48935d68459e3a75f70f28a62e7"
+    },
+    {
       "slug": "polymer",
       "category": "library",
       "filename": "polymer-bundled-0.19.1+26.4.1.jar",
@@ -122,6 +129,13 @@
       "filename": "spark-1.10.203-fabric.jar",
       "size_bytes": 4940564,
       "sha512": "c30c03a97c2ddb2d7fda467d3f74f200477491fd031f047eebc1263cc4482b55b15e16a14312e38a693e14333f1e118ad3083e00134967537f1bb6c000e845d7"
+    },
+    {
+      "slug": "vanilla-permissions",
+      "category": "permissions",
+      "filename": "vanilla-permissions-0.4.1+26.4.jar",
+      "size_bytes": 91377,
+      "sha512": "50282d902713dfbce4116ff3763c4f403fa3f50b45418e582dcd2c5107549943be702af29777d21ef96e2fd7bcb3956495ec3ff3068aae2f30d8c5c0502116bf"
     }
   ]
 }

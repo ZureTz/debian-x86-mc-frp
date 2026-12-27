@@ -52,6 +52,7 @@ ssh "${SSH_HOST}" "sudo tee /home/mc/server/start.sh >/dev/null" < "${REPO_ROOT}
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/stop.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/stop.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/mc-cmd.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-cmd.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/mc-whitelist.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-whitelist.py"
+ssh "${SSH_HOST}" "sudo tee /home/mc/server/setup-lp-tp.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/setup-lp-tp.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/backup.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/backup.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/nightly-pregen.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/nightly-pregen.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/main.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/main.conf"
@@ -85,7 +86,7 @@ ssh "${SSH_HOST}" 'sudo bash -s' <<'EOF'
 set -euo pipefail
 chown -R mc:mc /home/mc
 chmod 640 /home/mc/server/server.properties /home/mc/server/.rcon_env /home/mc/frp/frpc.toml
-chmod 750 /home/mc/server/start.sh /home/mc/server/stop.sh /home/mc/backup.sh /home/mc/nightly-pregen.py
+chmod 750 /home/mc/server/start.sh /home/mc/server/stop.sh /home/mc/backup.sh /home/mc/nightly-pregen.py /home/mc/server/setup-lp-tp.sh
 chmod 755 /home/mc/server/mc-cmd.sh /home/mc/server/mc-whitelist.py
 cat > /usr/local/bin/mc-whitelist <<'WRAP'
 #!/usr/bin/env bash

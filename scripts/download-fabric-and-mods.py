@@ -23,6 +23,8 @@ TARGET_SLUGS = [
     "distanthorizons",
     "spark",
     "easyauth",
+    "luckperms",
+    "vanilla-permissions",
     "skinrestorer",
     "universal-graves",
     "fallingtree",
