@@ -23,7 +23,7 @@ flowchart LR
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
 3. **纯服务端优化、远景 LOD、地图全员位置、皮肤、权限与小改善（原版客户端零门槛）**：
-   - 全部 24 个 Mod 均为纯服务端或客户端可选（Server-Side / Client-Optional），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；安装了 Xaero's World Map / Minimap 的玩家可实时看到全员位置与头像（`everyone_tracks_everyone = true`，同时禁用 `register_status_effects` / `register_minimap_status_effects` 确保纯原版客户端注册表零冲突，并在 `EasyAuth` 的 `allowed-custom-packets` 放行登录前握手通道）；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `FallingTree`、`VeinMiner`、`RightClickHarvest`、`Universal Graves`、`The Block Keeps Ticking` 与 `ECL` 提供砍树连锁、挖矿连锁、右键收割、死亡墓碑、离线熔炉/农田时间补算与指定区块常驻加载。
+   - 全部 31 个 Mod 均为纯服务端或客户端可选（Server-Side / Client-Optional），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；安装了 Xaero's World Map / Minimap 的玩家可实时看到全员位置与头像（`everyone_tracks_everyone = true`，同时禁用 `register_status_effects` / `register_minimap_status_effects` 确保纯原版客户端注册表零冲突，并在 `EasyAuth` 的 `allowed-custom-packets` 放行登录前握手通道）；安装了 AppleSkin 的客户端可同步真实饱和度与消耗度；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `Krypton`、`Clumps`、`FallingTree`、`VeinMiner`、`RightClickHarvest`、`Double Doors`、`NetherPortalFix`、`Universal Graves`、`The Block Keeps Ticking` 与 `ECL` 提供网络优化、经验球合并、砍树/挖矿连锁、右键收割、双开门同步、下界门回程修复、死亡墓碑、离线熔炉/农田时间补算与指定区块常驻加载。
    - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
 4. **公网离线服安全加固**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
@@ -41,7 +41,7 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   └── mods-manifest.json                # 24 个已装服务端/可选 Mod 的版本与 SHA-512 清单
+│   └── mods-manifest.json                # 31 个已装服务端/可选 Mod 的版本与 SHA-512 清单
 ├── debian-x86/
 │   ├── mc/
 │   │   ├── server.properties.example     # MC 服务端配置模板
@@ -96,6 +96,8 @@ flowchart LR
 | 性能优化 | **FerriteCore** | `9.0.0` | 降低服务端内存占用 |
 | 性能优化 | **ServerCore** | `1.6.2+26.4.1` | 动态视距、实体激活与刷怪调优 |
 | 性能优化 | **Alternate Current** | `1.9.0` | 高效红石粉更新算法 |
+| 性能优化 | **Krypton** | `0.3.3` | 服务端网络协议栈底层优化（集成 Velocity Native 加速压缩/加解密） |
+| 性能优化 | **Clumps** | `26.4.1.1` | 合并散落经验球为大经验球，消除连锁挖矿与经验塔卡顿 |
 | 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
 | 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比、200 Mbps 下设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
 | 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果保持纯原版兼容；`EasyAuth` 放行登录前握手通道 `xaeroworldmap:` / `xaerominimap:` / `xaerolib:` / `distanthorizons:`） |
@@ -108,9 +110,12 @@ flowchart LR
 | 生存小改善 | **FallingTree** | `26.4.1-25` | 砍树连锁（默认连锁，按住 Shift 潜行单砍） |
 | 生存小改善 | **VeinMiner** | `2.14.1` | 挖矿连锁（仅针对 `#c:ores` 矿物 + 镐子；默认连锁、按住 Shift 潜行单挖，合并掉落至首方块、单次上限 64 格、正常消耗耐久与时运/精准采集） |
 | 生存小改善 | **RightClickHarvest** | `4.7.2-26.4.x` | 右键收割农作物并自动补种 |
+| 生存小改善 | **Double Doors** | `26.4.1-7.6` | 右键双开门 / 活板门 / 栅栏门时自动同步开关相邻门 |
+| 生存小改善 | **NetherPortalFix** | `26.4.0.1` | 修复多人服下界传送门往返串门问题 |
+| 生存小改善 | **AppleSkin** | `3.0.10+mc26.4` | 服务端同步饱食度/饱和度数据给已装 AppleSkin 的客户端（未装客户端无影响） |
 | 生存小改善 | **The Block Keeps Ticking** | `1.3.1` | 离线区块熔炉/酿造台/篝火/农作物/树苗/被动生物时间补算（零后台 CPU 负载） |
 | 生存小改善 | **ECL (Easy Chunk Loader)** | `0.2+mod` | 游戏内 `/trigger ecl` 菜单自助开关当前区块真常驻加载，适配漏斗熔炉组与红石合成器流水线 |
-| 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin | 见 manifest | 自动解析的必需前置库 |
+| 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin / Balm / Collective | 见 manifest | 自动解析的必需前置库 |
 
 ---
 
