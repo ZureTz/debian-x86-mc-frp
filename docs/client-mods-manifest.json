@@ -1,0 +1,273 @@
+{
+  "minecraft": "26.4.1",
+  "fabric_loader": ">=0.20.1",
+  "java_required": "25",
+  "note": "Client-side incremental mod list matching debian-x86 server update (22 feature mods + 7 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
+  "libraries": [
+    {
+      "slug": "fabric-api",
+      "title": "Fabric API",
+      "version": "0.170.1+26.4.1",
+      "filename": "fabric-api-0.170.1+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+      "sha512": "376b56e67cd1fba6d07580b5fe905e7a8ae9b624aa19ea5014cee05e077c72153f50a03b6c23dc8f3f28069c86418260149201a787eb21a7aed4c07852d0f5f4",
+      "note": "Ensure client has >=0.170.1+26.4.1"
+    },
+    {
+      "slug": "puzzles-lib",
+      "title": "Puzzles Lib",
+      "version": "26.4.6",
+      "filename": "puzzleslib-v26.4.6-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/l7g01Nk8/puzzleslib-v26.4.6-mc26.4.x%2Bfabric.jar",
+      "sha512": "b63d18b71168508b8fc9f1113230ad99a37bf456e6f0699a476582d6b398412198dfe967c44a37cb844146501b55e1714c94bbe1f28baea4343be0e181d3c42a"
+    },
+    {
+      "slug": "forge-config-api-port",
+      "title": "Forge Config API Port",
+      "version": "26.4.4",
+      "filename": "forgeconfigapiport-v26.4.4-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/ohNO6lps/versions/m3XFVcWH/forgeconfigapiport-v26.4.4-mc26.4.x%2Bfabric.jar",
+      "sha512": "3c64776b1caa38a82c56cc45005419c2b4583f6c3b40dc9d556719b98c68cdead0fe67797f279fccb87bb0a8fe4570ab06266e11459af705b57504559d5087fe"
+    },
+    {
+      "slug": "cloth-config",
+      "title": "Cloth Config API",
+      "version": "26.4.173+fabric",
+      "filename": "cloth-config-fabric-26.4.173.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FFM7lJli/cloth-config-fabric-26.4.173.jar",
+      "sha512": "8531e02454f7385ed74e94045ec4e67752d229d28e6486c0b4a51b37a2acb61394427fef2613772212f0fbdb8b10d5822fc96d8c7d7ca72cffee3f9f46a6c4a1"
+    },
+    {
+      "slug": "prickle",
+      "title": "Prickle",
+      "version": "26.4.1.1",
+      "filename": "PrickleMC-fabric-MC26.4.1-26.4.1.1.jar",
+      "url": "https://cdn.modrinth.com/data/aaRl8GiW/versions/lsOzwrs6/PrickleMC-fabric-MC26.4.1-26.4.1.1.jar",
+      "sha512": "5154a47dacb5582907cc3d609c6dfbbba413b524356ec5dded9ff49c3d8b6a3d9c68d5a429dc2df9b9dd97c82ac8be9dc6050b11fe4825e2c1c7ef2156d19e44"
+    },
+    {
+      "slug": "balm",
+      "title": "Balm",
+      "version": "26.4.0.3+fabric-26.4",
+      "filename": "balm-fabric-26.4-26.4.0.3.jar",
+      "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/B4Tv0yfy/balm-fabric-26.4-26.4.0.3.jar",
+      "sha512": "1602d61dfe2183e63b9d9221af0d3a52e9999d9883f1271aa12251b824ade496277cdbb90c30ee189552db657f0eb980d71c3d9248800286cab6f7ef65f19aff"
+    },
+    {
+      "slug": "collective",
+      "title": "Collective",
+      "version": "26.4.1-9.8-fabric+forge+neo",
+      "filename": "collective-26.4.1-9.8.jar",
+      "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/UpLICQcr/collective-26.4.1-9.8.jar",
+      "sha512": "673f8c3cf9bd059f2173a8408cb255a04d8e3c82a80c3764105dddc5ab0383a1fa1c203d461759dd5ec53e4f95dc4f141e4e9ed6eace78e031569160bd277629"
+    },
+    {
+      "slug": "malilib",
+      "title": "MaLiLib",
+      "version": "0.31.2",
+      "filename": "malilib-fabric-26.4.1-0.31.2.jar",
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/2j9AnLrn/malilib-fabric-26.4.1-0.31.2.jar",
+      "sha512": "94df48c52d254fb27b3b2ac66c001f95ca9bd9c7ff192d4c094607e6a6232c7a757bb45371beddce7f517d4c9d914901d3cc96096f29de8c918c055fd33f8f91"
+    }
+  ],
+  "mods": [
+    {
+      "slug": "easy-anvils",
+      "title": "Easy Anvils",
+      "side": "both_required",
+      "version": "26.4.1",
+      "filename": "easyanvils-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/OZBR5JT5/versions/9PEaOpqM/easyanvils-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "b454557ac8f633a2daf37b27ceab24828f5b54ee15b11e7a0d92b179a3b339b8fc50fc6caa3b5a9ba993432ffeb209f624c53e8a16e7b1120303d7f908e977ac"
+    },
+    {
+      "slug": "easy-magic",
+      "title": "Easy Magic",
+      "side": "both_required",
+      "version": "26.4.1",
+      "filename": "easymagic-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9hx3AbJM/versions/pJOLoIYV/easymagic-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "4228aba52ff6fc127f4cf4c7daa73491b3bc84a3164b8ccb7f9ac13a5335530486db093f99ed492be7a774a8ea8f55a30da61febcc90bbdc35755c92cc828c96"
+    },
+    {
+      "slug": "better-tridents",
+      "title": "Better Tridents",
+      "side": "both_required",
+      "version": "26.4.2",
+      "filename": "bettertridents-v26.4.2-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/KNUSlHiU/versions/HMvtYE9z/bettertridents-v26.4.2-mc26.4.x%2Bfabric.jar",
+      "sha512": "659069ed3de9e65d99cd17dcdd689e97dec9325b1694288352dbdf79fed2168cc88322529128eb25848a6d136e6d30fcf3c9abfce16ac8cf3e9bed6f8637e065"
+    },
+    {
+      "slug": "friendly-fire",
+      "title": "Friendly Fire",
+      "side": "both_required",
+      "version": "26.4.1.1",
+      "filename": "FriendlyFire-fabric-MC26.4.1-26.4.1.1.jar",
+      "url": "https://cdn.modrinth.com/data/FTaA4pRW/versions/TPPcnYfW/FriendlyFire-fabric-MC26.4.1-26.4.1.1.jar",
+      "sha512": "2ff2f9e53d37ffc57314d3385400f0203b2f0f202754173e51cc4707490754635b087700d4ed0b96cd4a12bf88eb3d1f6f2a74091f9f5042c5b70de47708957c"
+    },
+    {
+      "slug": "beautify-refabricated",
+      "title": "Beautify: Refabricated",
+      "side": "both_required",
+      "version": "3.7.6-fabric+26.4.1",
+      "filename": "beautify-3.7.6-fabric+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/DhSSvaxs/versions/tZpxrqNw/beautify-3.7.6-fabric%2B26.4.1.jar",
+      "sha512": "6b8357e7af46b806b44827a0df4ae992340c1305817b02843a81e7304e3910439adf033078b4aa93eeaaac3acb6eb37e0a0c0adc4b1967cef593a0cd60ea5d46"
+    },
+    {
+      "slug": "skniros-furniture",
+      "title": "Skniro's Furniture",
+      "side": "both_required",
+      "version": "1.7.2-26.4.1-Fabric",
+      "filename": "SkniroFurniture-1.7.2-26.4.1-Fabric.jar",
+      "url": "https://cdn.modrinth.com/data/pezpt98N/versions/WyDZqiSB/SkniroFurniture-1.7.2-26.4.1-Fabric.jar",
+      "sha512": "dd4229caf34a48943d01add443575f6a8137aba60ded2dbb3f316c91901ba7edb4116b6d81dfdf5998be595141a45524923fcf2a3ac34f4a1ae759b5c279cf54"
+    },
+    {
+      "slug": "night-lights",
+      "title": "Night Lights",
+      "side": "both_required",
+      "version": "1.6.1",
+      "filename": "nightlights-fabric-26.4-1.6.1.jar",
+      "url": "https://cdn.modrinth.com/data/rGzJrU0n/versions/FPFYu1Gt/nightlights-fabric-26.4-1.6.1.jar",
+      "sha512": "0d67e9f91eeb75b38d0badce6ab9e77f6bfe822b3f510fa2b8ebd7b00c161193522940bf48a42fab69c07614297338b67263395479cd2262dc2774b56bdb28e1"
+    },
+    {
+      "slug": "visual-workbench",
+      "title": "Visual Workbench",
+      "side": "both_required",
+      "version": "26.4.1",
+      "filename": "visualworkbench-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/kfqD1JRw/versions/I2DHyzWt/visualworkbench-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "7cfdc397063b5eeb31fa4e974e88fbe7e1b4db5d275901d72a6504570c8787369dad866c7634aecf6e250ec8b9fa5e339ff9eea142b3b332a1ebaafc6009dd3f"
+    },
+    {
+      "slug": "diagonal-fences",
+      "title": "Diagonal Fences",
+      "side": "both_required",
+      "version": "26.4.1",
+      "filename": "diagonalfences-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/IKARgflD/versions/zKaFJErG/diagonalfences-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "5672c6ab846ee67f64d34a10662136f830c577973a15b044f4c48456aab3489fe90254649e0725e695d91b6e06f5ba0659922596e041d38a13f3fcaf69b1c149"
+    },
+    {
+      "slug": "diagonal-walls",
+      "title": "Diagonal Walls",
+      "side": "both_required",
+      "version": "26.4.1",
+      "filename": "diagonalwalls-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/FQgc8dib/versions/DquSh3jL/diagonalwalls-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "98181cf2c1213f664c84ec02a0c5bd0c12becc08afd6e0cfa188018c50a553738624f6fc35364dc009dc9cdafb4e1f2e7d326fb1ab6aad4c68a6709fdec4f5ad"
+    },
+    {
+      "slug": "diagonal-windows",
+      "title": "Diagonal Windows",
+      "side": "both_required",
+      "version": "26.4.1",
+      "filename": "diagonalwindows-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/oOi0CKes/versions/j9lpkAYs/diagonalwindows-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "9c548754a6320082070778405cb6d290c3027ca2dea2f9a832ef4c45b6937c609978c6adb4b68bf8a8d57b025aeca58f2889989d0ed1e58f223140e3d13eed03"
+    },
+    {
+      "slug": "toms-storage",
+      "title": "Tom's Simple Storage Mod",
+      "side": "both_required",
+      "version": "26.4-2.13.1-fabric",
+      "filename": "toms_storage_fabric-26.4-2.13.1.jar",
+      "url": "https://cdn.modrinth.com/data/XZNI4Cpy/versions/HEeWt7Cf/toms_storage_fabric-26.4-2.13.1.jar",
+      "sha512": "3190f2dd6f1580b1dc77849a9e59f2236b575e3972fe49277b1b95d57558843f692c41ea1125b5851ec07ce0c22f515d2e8a29e259837b718c393ce9e3cc9c2a"
+    },
+    {
+      "slug": "weaponmaster",
+      "title": "YDM's Weapon Master",
+      "side": "both_installed",
+      "version": "fabric-26.4.1-4.4.4",
+      "filename": "weaponmaster-fabric-26.4.1-4.4.4.jar",
+      "url": "https://cdn.modrinth.com/data/qi1sj2da/versions/NoBuRf3G/weaponmaster-fabric-26.4.1-4.4.4.jar",
+      "sha512": "ff74cad32665eb3395ac6696f3d6b1767318eefd9f6dd053091778db3f96191f5f1132baad90fde3c914267bbc4395bf9326a78ad014df848403bec20047ea27"
+    },
+    {
+      "slug": "better-than-mending",
+      "title": "Better Than Mending",
+      "side": "both_installed",
+      "version": "2.3.0",
+      "filename": "BetterThanMending-2.3.0-merged.jar",
+      "url": "https://cdn.modrinth.com/data/Lvv4SHrK/versions/SydvTww2/BetterThanMending-2.3.0-merged.jar",
+      "sha512": "cd540aa7a436186e669cd733b46b6ae2e3403dc1978577d479bbaa654a8c71233eba17f1bcf9510a2fcd1991d708273f77dec61b2b2c2d94064863f15392fb36"
+    },
+    {
+      "slug": "grind-enchantments",
+      "title": "Grind enchantments",
+      "side": "both_installed",
+      "version": "4.2.2+26.4.1",
+      "filename": "grind-enchantments-4.2.2+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/WC4UgDcZ/versions/aQFTgvJv/grind-enchantments-4.2.2%2B26.4.1.jar",
+      "sha512": "30ff2003ee8b3ccdcfaf63ea31bbf425df9e0ab7065154b2321c4e2aa285ddc8efdcb509be8a682cfca19110e07ddb85f6ee8b2d5f799a2d9a738815a0956e6a"
+    },
+    {
+      "slug": "bow-infinity-fix",
+      "title": "Bow Infinity Fix",
+      "side": "both_installed",
+      "version": "3.5.0",
+      "filename": "BowInfinityFix-26.4-fabric-3.5.0.jar",
+      "url": "https://cdn.modrinth.com/data/BFENfScW/versions/GcvaBNJ9/BowInfinityFix-26.4-fabric-3.5.0.jar",
+      "sha512": "e34393e269d0bd863e60f05c5ab85d409784c14b22cdf78807ee5bc0779cacd359a5acff14482e7cbbca4b1976d691d7a07300da0d6b342922975230c5770f29"
+    },
+    {
+      "slug": "passive-shield",
+      "title": "Passive Shield",
+      "side": "both_installed",
+      "version": "26.4.1-4.1-fabric+forge+neo",
+      "filename": "passiveshield-26.4.1-4.1.jar",
+      "url": "https://cdn.modrinth.com/data/iQBrasyH/versions/mywCzq9y/passiveshield-26.4.1-4.1.jar",
+      "sha512": "d64a8983b8fae76e72b9f0ed5c24d622b72a907504ae74e17d3171b08117ea13252739dac663b2e97aca6c763600b3cb9f519ed8552f7fb57de7045e82f42add"
+    },
+    {
+      "slug": "universal-enchants",
+      "title": "Universal Enchants",
+      "side": "both_installed",
+      "version": "26.4.1",
+      "filename": "universalenchants-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/DT56YDir/versions/EZEqs31t/universalenchants-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "f8facf74737a77c78ac39e2fa951205df1fa325f02d474f47ca89101ecbab5db4e38ecdab970c91267ac3898584f91a230b81b8fa7a4211283b5301a31116b6a"
+    },
+    {
+      "slug": "sit-anywhere",
+      "title": "Sit Anywhere!",
+      "side": "both_installed",
+      "version": "3.1.0+mc1.19.4-26.4",
+      "filename": "sit-anywhere!-3.1.0.jar",
+      "url": "https://cdn.modrinth.com/data/gNPj0UDg/versions/4yjZB5K0/sit-anywhere%21-3.1.0.jar",
+      "sha512": "141d727a3a2f91c8096e674b1ad2cae5b6372ac8130b0429041387a73b2c5c6601d0391932195db5e171766cf6a32a68d0fe2ea051f96c1157e771f8217baa00"
+    },
+    {
+      "slug": "kleeslabs",
+      "title": "KleeSlabs",
+      "side": "both_installed",
+      "version": "26.4.0.1+fabric-26.4",
+      "filename": "kleeslabs-fabric-26.4-26.4.0.1.jar",
+      "url": "https://cdn.modrinth.com/data/7uh75ruZ/versions/8p2CWg76/kleeslabs-fabric-26.4-26.4.0.1.jar",
+      "sha512": "29b0e512b3d6869295b9a5bc9f26cb99f717e9525fc4537dc90e1a3d143049b65a7db1131677b98701d66bd27478820d9c087714918ad2826faca562d47f95ea"
+    },
+    {
+      "slug": "cut-through",
+      "title": "Cut Through",
+      "side": "client_only",
+      "version": "26.4.1",
+      "filename": "cutthrough-v26.4.1-mc26.4.x+fabric.jar",
+      "url": "https://cdn.modrinth.com/data/Dk6su9JN/versions/poDojsvj/cutthrough-v26.4.1-mc26.4.x%2Bfabric.jar",
+      "sha512": "d1d1a9764106528a4fb5c9c08f73ad2c54d77d410b97ea3e743102c212d7506eacdee05d179a7641310582d76577b97b7f6d5187dfa1c4604991378a0824e97a"
+    },
+    {
+      "slug": "tweakeroo",
+      "title": "Tweakeroo",
+      "side": "client_only",
+      "version": "0.31.3",
+      "filename": "tweakeroo-fabric-26.4.1-0.31.3.jar",
+      "url": "https://cdn.modrinth.com/data/t5wuYk45/versions/6ZYCvYJV/tweakeroo-fabric-26.4.1-0.31.3.jar",
+      "sha512": "76d243f67e4901a265b0c486f732d8f45777d1264c110becc2803efe3e50bc57ad01f897293e2cf16f50755b777dba7d50be9d5a47d00d0061ec42eb79c96cea"
+    }
+  ]
+}

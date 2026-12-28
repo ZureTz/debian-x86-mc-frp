@@ -1,6 +1,6 @@
 # debian-x86 Minecraft Java (Fabric 26.4.1) + FRP Reverse Proxy
 
-在低功耗 `debian-x86`（Intel N100 4C4T / 8G RAM / Debian 13）上隔离部署 **Minecraft Java Edition 26.4.1（Fabric 0.20.1）** 纯服务端优化/小改善生存服，并通过 **FRP (`v0.72.1`, TLS + Token)** 反向代理至北京公网服务器（Debian 13），让玩家使用官方原版客户端直连联机。
+在低功耗 `debian-x86`（Intel N100 4C4T / 8G RAM / Debian 13）上隔离部署 **Minecraft Java Edition 26.4.1（Fabric 0.20.1）** Vanilla+ 生存服（含服务端性能/远景/地图/安全加固与双端武器 QoL、建筑家具、轻量大仓库扩展），并通过 **FRP (`v0.72.1`, TLS + Token)** 反向代理至北京公网服务器（Debian 13）提供稳定联机。
 
 > **安全说明**：本仓库中的所有密码、FRP Token、公网 IP 均已脱敏为占位符模板（`.env.example` / `*.example`），不包含任何真实凭据或存档数据。
 
@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    P["Minecraft Java 26.4.1 原版客户端"] -- "TCP 25565" --> BJ["北京公网 VPS (frps-mc.service)"]
+    P["Minecraft Java 26.4.1 Fabric 客户端"] -- "TCP 25565" --> BJ["北京公网 VPS (frps-mc.service)"]
     FRPC["debian-x86 (frpc-mc.service, uid=mc)"] -- "Outbound TCP 7000 (TLS + Token)" --> BJ
     BJ -- "FRP 隧道回源" --> FRPC
     FRPC -- "127.0.0.1:25565" --> MC["debian-x86 (mc-server.service, Fabric 26.4.1)"]
@@ -22,9 +22,10 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **纯服务端优化、远景 LOD、地图全员位置、皮肤、权限与小改善（原版客户端零门槛）**：
-   - 全部 32 个 Mod 均为纯服务端或客户端可选（Server-Side / Client-Optional），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；安装了 Xaero's World Map / Minimap 的玩家可实时看到全员位置与头像（`everyone_tracks_everyone = true`，同时禁用 `register_status_effects` / `register_minimap_status_effects` 确保纯原版客户端注册表零冲突，并在 `EasyAuth` 的 `allowed-custom-packets` 放行登录前握手通道）；安装了 AppleSkin 的客户端可同步真实饱和度与消耗度；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `Krypton`、`Clumps`、`FallingTree`、`VeinMiner`、`RightClickHarvest`、`Double Doors`、`NetherPortalFix`、`Universal Graves`、`The Block Keeps Ticking` 与 `ECL` 提供网络优化、经验球合并、砍树/挖矿连锁、右键收割、双开门同步、下界门回程修复、死亡墓碑、离线熔炉/农田时间补算与指定区块常驻加载。
-   - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
+3. **Vanilla+ 优化、远景 LOD、地图全员位置、武器/附魔 QoL 与家具/建筑/仓库扩展（58 个服务端 JAR）**：
+   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，并新增 22 个功能 Mod + 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲以及 Tom's Simple Storage 轻量仓库）。
+   - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`）。
+   - 完整服务端版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)，客户端增量同步清单见 [`docs/client-mods-manifest.json`](docs/client-mods-manifest.json)。
 4. **公网离线服安全加固与内网/Tailscale 免密登录**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
    - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
@@ -42,7 +43,8 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   └── mods-manifest.json                # 32 个已装服务端/可选 Mod 的版本与 SHA-512 清单
+│   ├── mods-manifest.json                # 58 个已装服务端 Mod 的版本与 SHA-512 清单
+│   └── client-mods-manifest.json         # 客户端同步增量 Mod 清单（含直链与 SHA-512）
 ├── custom-mods/
 │   └── easyauth-trusted-subnets/         # 自研纯服务端伴侣 Mod：Tailscale + 本地 LAN 网段自动免密登录
 ├── debian-x86/
@@ -92,7 +94,7 @@ flowchart LR
 
 ---
 
-## 已装纯服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1）
+## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 58 个 JAR）
 
 | 分类 | Mod 名称 | 版本 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -119,7 +121,13 @@ flowchart LR
 | 生存小改善 | **AppleSkin** | `3.0.10+mc26.4` | 服务端同步饱食度/饱和度数据给已装 AppleSkin 的客户端（未装客户端无影响） |
 | 生存小改善 | **The Block Keeps Ticking** | `1.3.1` | 离线区块熔炉/酿造台/篝火/农作物/树苗/被动生物时间补算（零后台 CPU 负载） |
 | 生存小改善 | **ECL (Easy Chunk Loader)** | `0.2+mod` | 游戏内 `/trigger ecl` 菜单自助开关当前区块真常驻加载，适配漏斗熔炉组与红石合成器流水线 |
-| 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin / Balm / Collective | 见 manifest | 自动解析的必需前置库 |
+| 武器/战斗 QoL | **Better Than Mending** / **Grind Enchantments** / **Bow Infinity Fix** | `2.3.0` / `4.2.2` / `3.5.0` | 蹲下右键直接用经验修补装备、砂轮转出/拆分附魔书、无限弓免带箭（双端全装） |
+| 武器/战斗 QoL | **Always Shield** / **Passive Shield** / **Axes Are Weapons** | `1.2.2` / `4.1` / `1.11.0` | 消除举盾延迟、未举盾收起不挡视野、斧头砍怪按 1 点耐久扣减并支持抢夺等附魔 |
+| 武器/战斗 QoL | **Easy Anvils** / **Easy Magic** / **Better Tridents** / **Friendly Fire** / **Universal Enchants** / **YDM's Weapon Master** | `26.4.1`~`4.4.4` | 铁砧与附魔台 3D 留存/重摇/告别过于昂贵、三叉戟虚空归位与雨天穿刺、防误伤宠物、放宽附魔互斥、武器背负显示 |
+| 建筑与家具 | **Beautify: Refabricated** / **Skniro's Furniture** / **Night Lights** / **Visual Workbench** / **Sit Anywhere!** | `3.7.6` / `1.7.2` / `1.6.1` / `26.4.1` / `3.1.0` | 原版画风室内外装饰、全套实用木质家具、现代/中世纪壁灯挂灯、3D 工作台、任意坐下 |
+| 建筑与家具 | **Diagonal Fences / Walls / Windows** / **KleeSlabs** | `26.4.1` / `26.4.0.1` | 栅栏/石墙/玻璃板支持斜向连接；敲双层半砖只敲准星指向的一半 |
+| 仓库收纳 | **Tom's Simple Storage Mod** | `26.4-2.13.1` | 原版风轻量大仓库终端，支持全仓搜索与直接合成 |
+| 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin / Balm / Collective / Cloth Config / Forge Config API Port / Puzzles Lib / Prickle | 见 manifest | 自动解析的必需前置库（10 个 JAR） |
 
 ---
 

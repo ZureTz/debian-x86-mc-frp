@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download Fabric server launcher and pure server-side Modrinth mods with SHA-512 verification."""
+"""Download Fabric server launcher and Modrinth server mods with SHA-512 verification."""
 import hashlib
 import json
 import os
@@ -40,6 +40,30 @@ TARGET_SLUGS = [
     "ledger",
     "xaeros-world-map",
     "xaeros-minimap",
+    # Combat / Weapon / Enchantment QoL
+    "better-than-mending",
+    "grind-enchantments",
+    "bow-infinity-fix",
+    "always-shield",
+    "passive-shield",
+    "axes-are-weapons",
+    "easy-anvils",
+    "easy-magic",
+    "better-tridents",
+    "friendly-fire",
+    "universal-enchants",
+    "weaponmaster",
+    # Furniture / Building / Storage
+    "beautify-refabricated",
+    "skniros-furniture",
+    "night-lights",
+    "visual-workbench",
+    "sit-anywhere",
+    "diagonal-fences",
+    "diagonal-walls",
+    "diagonal-windows",
+    "kleeslabs",
+    "toms-storage",
 ]
 
 

@@ -34,11 +34,21 @@ for f in whitelist.json ops.json banned-players.json banned-ips.json server.prop
   fi
 done
 
-tar -czf "${ARCHIVE}" \
+set +e
+tar --warning=no-file-changed -czf "${ARCHIVE}" \
   --exclude='DistantHorizons.sqlite' \
   --exclude='DistantHorizons.sqlite-wal' \
   --exclude='DistantHorizons.sqlite-shm' \
+  --exclude='*.sqlite-wal' \
+  --exclude='*.sqlite-shm' \
   -C "${SERVER_DIR}" "${ITEMS[@]}"
+TAR_RC=$?
+set -e
+if [ "${TAR_RC}" -gt 1 ]; then
+  echo "ERROR: tar failed with exit code ${TAR_RC}" >&2
+  rm -f "${ARCHIVE}"
+  exit "${TAR_RC}"
+fi
 find "${BACKUP_DIR}" -maxdepth 1 \( -name 'world-*.tar.gz' -o -name 'mc-backup-*.tar.gz' \) -type f -mtime +7 -delete
 
 if [ "${ACTIVE}" -eq 1 ]; then
