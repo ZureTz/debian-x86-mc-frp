@@ -30,7 +30,7 @@ if [ "${FRP_AUTH_TOKEN}" = "REPLACE_WITH_STRONG_FRP_TOKEN" ] || [ "${RCON_PASSWO
 fi
 
 echo "==> Step 1: Installing OpenJDK 25 and preparing /home/mc on ${SSH_HOST}..."
-ssh "${SSH_HOST}" 'sh -c "set -e; sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jre-headless; id -u mc >/dev/null 2>&1 || sudo useradd -r -m -d /home/mc -s /usr/sbin/nologin mc; sudo usermod -aG mc trozure; sudo mkdir -p /home/mc/server/mods /home/mc/server/config/EasyAuth /home/mc/server/config/skinrestorer/skins /home/mc/server/config/Veinminer /home/mc/server/config/xaero/lib /home/mc/server/config/xaero/world-map /home/mc/server/config/xaero/minimap /home/mc/backups /home/mc/frp; sudo chown -R mc:mc /home/mc; sudo chmod 750 /home/mc; sudo chmod 775 /home/mc/server /home/mc/server/mods /home/mc/backups /home/mc/frp"'
+ssh "${SSH_HOST}" 'sh -c "set -e; sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jre-headless; id -u mc >/dev/null 2>&1 || sudo useradd -r -m -d /home/mc -s /usr/sbin/nologin mc; sudo usermod -aG mc trozure; sudo mkdir -p /home/mc/server/mods /home/mc/server/config/EasyAuth /home/mc/server/config/skinrestorer/skins /home/mc/server/config/Veinminer /home/mc/server/config/xaero/lib /home/mc/server/config/xaero/world-map /home/mc/server/config/xaero/minimap /home/mc/backups /home/mc/snapshots /home/mc/frp; sudo chown -R mc:mc /home/mc; sudo chmod 750 /home/mc; sudo chmod 775 /home/mc/server /home/mc/server/mods /home/mc/backups /home/mc/snapshots /home/mc/frp"'
 
 echo "==> Step 2: Downloading Fabric ${MC_VERSION} and verified server-side mods..."
 ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY='${DOWNLOAD_HTTP_PROXY}' python3 -u -" \
@@ -61,6 +61,8 @@ ssh "${SSH_HOST}" "sudo tee /home/mc/server/mc-cmd.sh >/dev/null" < "${REPO_ROOT
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/mc-whitelist.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-whitelist.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/setup-lp-tp.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/setup-lp-tp.sh"
 ssh "${SSH_HOST}" "sudo tee /home/mc/backup.sh >/dev/null" < "${REPO_ROOT}/debian-x86/mc/backup.sh"
+ssh "${SSH_HOST}" "sudo tee /home/mc/mc-preflight.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-preflight.py"
+ssh "${SSH_HOST}" "sudo tee /home/mc/mc-snapshot.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mc-snapshot.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/nightly-pregen.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/nightly-pregen.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/main.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/main.conf"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/extended.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/extended.conf"
@@ -89,7 +91,7 @@ sed \
   "${REPO_ROOT}/debian-x86/frp/frpc.toml.example" \
   | ssh "${SSH_HOST}" "sudo tee /home/mc/frp/frpc.toml >/dev/null"
 
-for unit in mc-server.service frpc-mc.service mc-backup.service mc-backup.timer mc-pregen.service mc-pregen.timer; do
+for unit in mc-server.service frpc-mc.service mc-backup.service mc-backup.timer mc-snapshot.service mc-snapshot.timer mc-pregen.service mc-pregen.timer; do
   ssh "${SSH_HOST}" "sudo tee /etc/systemd/system/${unit} >/dev/null" < "${REPO_ROOT}/debian-x86/systemd/${unit}"
 done
 
@@ -98,7 +100,7 @@ ssh "${SSH_HOST}" 'sudo bash -s' <<'EOF'
 set -euo pipefail
 chown -R mc:mc /home/mc
 chmod 640 /home/mc/server/server.properties /home/mc/server/.rcon_env /home/mc/frp/frpc.toml
-chmod 750 /home/mc/server/start.sh /home/mc/server/stop.sh /home/mc/backup.sh /home/mc/nightly-pregen.py /home/mc/server/setup-lp-tp.sh
+chmod 750 /home/mc/server/start.sh /home/mc/server/stop.sh /home/mc/backup.sh /home/mc/mc-preflight.py /home/mc/mc-snapshot.py /home/mc/nightly-pregen.py /home/mc/server/setup-lp-tp.sh
 chmod 755 /home/mc/server/mc-cmd.sh /home/mc/server/mc-whitelist.py
 cat > /usr/local/bin/mc-whitelist <<'WRAP'
 #!/usr/bin/env bash
@@ -110,9 +112,21 @@ else
 fi
 WRAP
 chmod 755 /usr/local/bin/mc-whitelist
+cat > /usr/local/bin/mc-snapshot <<'WRAP'
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${1:-}" = "restore" ]; then
+  exec /home/mc/mc-snapshot.py "$@"
+elif [ "$(id -un)" = "mc" ]; then
+  exec /home/mc/mc-snapshot.py "$@"
+else
+  exec sudo -u mc /home/mc/mc-snapshot.py "$@"
+fi
+WRAP
+chmod 755 /usr/local/bin/mc-snapshot
 systemctl daemon-reload
-systemctl enable --now mc-server.service frpc-mc.service mc-backup.timer mc-pregen.timer
-systemctl is-active mc-server.service frpc-mc.service mc-backup.timer mc-pregen.timer
+systemctl enable --now mc-server.service frpc-mc.service mc-backup.timer mc-snapshot.timer mc-pregen.timer
+systemctl is-active mc-server.service frpc-mc.service mc-backup.timer mc-snapshot.timer mc-pregen.timer
 EOF
 
 echo "==> Step 6: Applying Distant Horizons tuning once DistantHorizons.toml is generated..."

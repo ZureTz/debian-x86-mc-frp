@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Minecraft Incremental Snapshot Every 30 Minutes
+
+[Timer]
+OnCalendar=*:15,45:00
+RandomizedDelaySec=15
+Persistent=false
+
+[Install]
+WantedBy=timers.target

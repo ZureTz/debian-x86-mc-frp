@@ -1,0 +1,12 @@
+[Unit]
+Description=Minecraft Incremental Hardlink Snapshot Service
+After=mc-server.service
+
+[Service]
+Type=oneshot
+User=mc
+Group=mc
+Nice=15
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+ExecStart=/home/mc/mc-snapshot.py run

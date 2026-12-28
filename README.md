@@ -30,8 +30,10 @@ flowchart LR
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
    - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
    - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载），直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的所有玩家始终强制密码验证。
-5. **每日自动热备份与智能凌晨预生成**：
-   - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/`（自动排除可再生的 `DistantHorizons.sqlite*` 缓存）→ `save-on`，自动保留最近 7 天归档。
+5. **断电防护（30 分钟智能增量快照 + 启动前坏档自检 + 停服刷盘）与每日热备份/凌晨预生成**：
+   - **30 分钟硬链接增量快照（`mc-snapshot.timer`，每小时 `:15` / `:45` 错峰运行）**：仅在有玩家在线或自上次快照后发生玩家活动时触发（无人时不空写 SSD）；执行 RCON `save-off` → `save-all flush` → 对未变动区块硬链接复用、仅复制变动文件、对 SQLite 使用热备份 API → `save-on`，秒级完成并滚动保留最近 **48 份**，配合 `mc-snapshot list / now / restore` 一键回滚。
+   - **启动前坏档自检（`mc-preflight.py`）与停服刷盘加固**：`mc-server.service` 启动前自动校验 `world/level.dat`（gzip + NBT 完整性）及 `EasyAuth/easyauth.db` / `world/ledger.sqlite`（SQLite `quick_check`）；若断电写坏 `level.dat` 则留存坏文件并自动从完好的 `level.dat_old` 或最新快照恢复，无有效备选时主动阻断启动避免生成空存档覆写世界。`stop.sh` 升级为 `save-all flush` + `stop` + 最多等待 75 秒 + `sync` 刷盘（`TimeoutStopSec=90`）。
+   - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/`（自动排除可再生的 `DistantHorizons.sqlite*` 与 `*.sqlite-wal/-shm`）→ `save-on`，自动保留最近 7 天归档。
    - `mc-pregen.timer` 每日 `05:00` 错峰启动（`Persistent=false` 防白天重启误触），自动解析所有玩家 NBT 坐标与床位/重生点（`Pos` + `respawn`），仅针对玩家探索到未覆盖边缘的新区域运行 Chunky 预生成（主世界 `2000` 格、下界 `1000` 格、末地 `1500` 格），原地不动则自动跳过；具备玩家上线即中止、90 分钟限时与 30 GiB 磁盘下限保护。
 
 ---
@@ -56,6 +58,8 @@ flowchart LR
 │   │   ├── mc-whitelist.py               # 离线服安全白名单/OP/密码重置 CLI（自动算离线 UUID v3）
 │   │   ├── setup-lp-tp.sh                # LuckPerms 非 OP 传送与地图传送权限一键配置脚本
 │   │   ├── backup.sh                     # RCON 一致性热备份脚本
+│   │   ├── mc-preflight.py               # 启动前 level.dat & SQLite 坏档自检与自动恢复脚本
+│   │   ├── mc-snapshot.py                # 30 分钟硬链接增量快照与一键回滚 CLI
 │   │   ├── nightly-pregen.py             # 每日凌晨智能跟踪玩家足迹的 Chunky 预生成脚本
 │   │   ├── easyauth/
 │   │   │   ├── main.conf                 # EasyAuth 主配置（已针对 FRP 禁用同 IP 免密）
@@ -76,6 +80,8 @@ flowchart LR
 │       ├── frpc-mc.service               # FRP 客户端服务单元
 │       ├── mc-backup.service             # 备份服务单元
 │       ├── mc-backup.timer               # 每日 04:30 备份定时器
+│       ├── mc-snapshot.service           # 30 分钟增量快照服务单元
+│       ├── mc-snapshot.timer             # 每小时 :15/:45 增量快照定时器
 │       ├── mc-pregen.service             # 智能预生成服务单元
 │       └── mc-pregen.timer               # 每日 05:00 智能预生成定时器
 ├── debian-beijing/
@@ -184,9 +190,16 @@ mc-whitelist reset-pw Alice               # 重置玩家 EasyAuth 密码（允�
 sudo -u mc /home/mc/nightly-pregen.py --dry-run
 systemctl list-timers mc-backup.timer mc-pregen.timer
 
+# 增量快照查看、手动拍摄与一键回滚（保留最近 48 份，无人时不写盘）
+mc-snapshot list                          # 查看所有增量快照与真实增量占用
+mc-snapshot now                           # 立刻强制拍一份增量快照
+sudo mc-snapshot restore latest --stop-server   # 停服并一键回滚到最新快照（自动留存当前现场）
+
 # 服务控制与手动备份
 sudo journalctl -u mc-server -f
+sudo journalctl -u mc-snapshot -n 30 --no-pager
 sudo journalctl -u mc-pregen -n 50 --no-pager
 sudo systemctl restart mc-server
 sudo systemctl start mc-backup.service
+systemctl list-timers mc-backup.timer mc-snapshot.timer mc-pregen.timer
 ```
