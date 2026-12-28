@@ -36,6 +36,13 @@ echo "==> Step 2: Downloading Fabric ${MC_VERSION} and verified server-side mods
 ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY='${DOWNLOAD_HTTP_PROXY}' python3 -u -" \
   < "${REPO_ROOT}/scripts/download-fabric-and-mods.py"
 
+if [ -x "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh" ]; then
+  echo "==> Step 2b: Building and uploading custom mod easyauth-trusted-subnets..."
+  "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh"
+  ssh "${SSH_HOST}" "sudo tee /home/mc/server/mods/easyauth-trusted-subnets-1.0.0.jar >/dev/null" \
+    < "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build/easyauth-trusted-subnets-1.0.0.jar"
+fi
+
 echo "==> Step 3: Uploading MC configs, EasyAuth hardening, scripts, and systemd units..."
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/eula.txt >/dev/null" <<< "eula=true"
 
@@ -57,6 +64,7 @@ ssh "${SSH_HOST}" "sudo tee /home/mc/backup.sh >/dev/null" < "${REPO_ROOT}/debia
 ssh "${SSH_HOST}" "sudo tee /home/mc/nightly-pregen.py >/dev/null" < "${REPO_ROOT}/debian-x86/mc/nightly-pregen.py"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/main.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/main.conf"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/extended.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/extended.conf"
+ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/easyauth-trusted-subnets.properties >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth-trusted-subnets.properties"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/skinrestorer/config.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/skinrestorer/config.json"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/Veinminer/settings.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/veinminer/settings.json"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/xaero/lib/common.cfg >/dev/null" < "${REPO_ROOT}/debian-x86/mc/xaero/lib-common.cfg"

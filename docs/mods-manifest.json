@@ -75,6 +75,14 @@
       "sha512": "867ee7212372e83944b0ad4353a2ce96ce6be208be31a6a300becc64e1798b8a3628856bfc457f205839f4826120308cc12f2d4574982774826c844618c6edea"
     },
     {
+      "slug": "easyauth-trusted-subnets",
+      "category": "security",
+      "source": "custom-mods/easyauth-trusted-subnets",
+      "filename": "easyauth-trusted-subnets-1.0.0.jar",
+      "size_bytes": 9893,
+      "sha512": "7f8a00361c8fbeb0ff42151fe102fc93c9bc6fd6ba7d226a938eb8b0a1c30b73defc55ae00899b0163392d69ec6954ffa06915f47c0dead3ca2264f914b36ebd"
+    },
+    {
       "slug": "ecl",
       "category": "qol",
       "filename": "ecl-0.2.jar",

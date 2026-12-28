@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "easyauth-trusted-subnets",
+  "version": "1.0.0",
+  "name": "EasyAuth Trusted Subnets",
+  "description": "Auto-authenticates EasyAuth players connecting from configured trusted LAN/Tailscale CIDR subnets while strictly rejecting loopback/FRP.",
+  "authors": ["ZureTz"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "server": [
+      "net.zuretz.easyauthtrusted.EasyAuthTrustedSubnetsMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "easyauth": "*"
+  }
+}

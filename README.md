@@ -23,11 +23,12 @@ flowchart LR
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
 3. **纯服务端优化、远景 LOD、地图全员位置、皮肤、权限与小改善（原版客户端零门槛）**：
-   - 全部 31 个 Mod 均为纯服务端或客户端可选（Server-Side / Client-Optional），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；安装了 Xaero's World Map / Minimap 的玩家可实时看到全员位置与头像（`everyone_tracks_everyone = true`，同时禁用 `register_status_effects` / `register_minimap_status_effects` 确保纯原版客户端注册表零冲突，并在 `EasyAuth` 的 `allowed-custom-packets` 放行登录前握手通道）；安装了 AppleSkin 的客户端可同步真实饱和度与消耗度；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `Krypton`、`Clumps`、`FallingTree`、`VeinMiner`、`RightClickHarvest`、`Double Doors`、`NetherPortalFix`、`Universal Graves`、`The Block Keeps Ticking` 与 `ECL` 提供网络优化、经验球合并、砍树/挖矿连锁、右键收割、双开门同步、下界门回程修复、死亡墓碑、离线熔炉/农田时间补算与指定区块常驻加载。
+   - 全部 32 个 Mod 均为纯服务端或客户端可选（Server-Side / Client-Optional），玩家用官方原版 `26.4.1` 客户端即可直接进服；安装了客户端 Distant Horizons 的玩家可自动随位置动态同步远景 LOD；安装了 Xaero's World Map / Minimap 的玩家可实时看到全员位置与头像（`everyone_tracks_everyone = true`，同时禁用 `register_status_effects` / `register_minimap_status_effects` 确保纯原版客户端注册表零冲突，并在 `EasyAuth` 的 `allowed-custom-packets` 放行登录前握手通道）；安装了 AppleSkin 的客户端可同步真实饱和度与消耗度；`SkinRestorer` 优先自动拉取正版账号的官方皮肤与披风，非正版账号自动回退为经典 **Steve**（撞名离线账号可手动切回 `/skin set collection steve`）并支持自定义 PNG 皮肤；通过 `LuckPerms` + `Vanilla Permissions` 安全放行非 OP 玩家自助 `/tp` 与客户端地图同维/跨维传送；通过 `Krypton`、`Clumps`、`FallingTree`、`VeinMiner`、`RightClickHarvest`、`Double Doors`、`NetherPortalFix`、`Universal Graves`、`The Block Keeps Ticking` 与 `ECL` 提供网络优化、经验球合并、砍树/挖矿连锁、右键收割、双开门同步、下界门回程修复、死亡墓碑、离线熔炉/农田时间补算与指定区块常驻加载。
    - 完整版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)。
-4. **公网离线服安全加固**：
+4. **公网离线服安全加固与内网/Tailscale 免密登录**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
    - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
+   - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载），直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的所有玩家始终强制密码验证。
 5. **每日自动热备份与智能凌晨预生成**：
    - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/`（自动排除可再生的 `DistantHorizons.sqlite*` 缓存）→ `save-on`，自动保留最近 7 天归档。
    - `mc-pregen.timer` 每日 `05:00` 错峰启动（`Persistent=false` 防白天重启误触），自动解析所有玩家 NBT 坐标与床位/重生点（`Pos` + `respawn`），仅针对玩家探索到未覆盖边缘的新区域运行 Chunky 预生成（主世界 `2000` 格、下界 `1000` 格、末地 `1500` 格），原地不动则自动跳过；具备玩家上线即中止、90 分钟限时与 30 GiB 磁盘下限保护。
@@ -41,7 +42,9 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   └── mods-manifest.json                # 31 个已装服务端/可选 Mod 的版本与 SHA-512 清单
+│   └── mods-manifest.json                # 32 个已装服务端/可选 Mod 的版本与 SHA-512 清单
+├── custom-mods/
+│   └── easyauth-trusted-subnets/         # 自研纯服务端伴侣 Mod：Tailscale + 本地 LAN 网段自动免密登录
 ├── debian-x86/
 │   ├── mc/
 │   │   ├── server.properties.example     # MC 服务端配置模板
@@ -55,6 +58,7 @@ flowchart LR
 │   │   ├── easyauth/
 │   │   │   ├── main.conf                 # EasyAuth 主配置（已针对 FRP 禁用同 IP 免密）
 │   │   │   └── extended.conf             # EasyAuth 扩展安全配置
+│   │   ├── easyauth-trusted-subnets.properties # Tailscale / LAN 免密 CIDR 白名单配置（支持热加载）
 │   │   ├── skinrestorer/
 │   │   │   └── config.json               # SkinRestorer 简体中文与默认经典 Steve 皮肤配置
 │   │   ├── veinminer/
@@ -102,7 +106,7 @@ flowchart LR
 | 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比、200 Mbps 下设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
 | 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果保持纯原版兼容；`EasyAuth` 放行登录前握手通道 `xaeroworldmap:` / `xaerominimap:` / `xaerolib:` / `distanthorizons:`） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
-| 登录认证 | **EasyAuth** | `3.5.3` | 离线服账号密码登录（`/register`、`/login`） |
+| 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.0.0` | 公网 FRP 离线服强制密码登录（`/register`、`/login`）；直连 Tailscale（`100.64.0.0/10`、`fd7a:115c:a1e0::/48`）与局域网（`192.168.32.0/24`）自动免密登录，硬拒绝回环 `127.0.0.1` |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
 | 皮肤管理 | **SkinRestorer** | `2.11.1+26.4-fabric` | 纯服务端换肤（优先拉取正版皮肤与披风，非正版回退经典 Steve，支持 `/skin set web` 自定义 PNG 与 `/skin set mojang`） |
 | 安全审计 | **Ledger** | `1.3.26` | 方块/容器操作记录与回滚 |

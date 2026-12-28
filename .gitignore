@@ -22,7 +22,8 @@ banned-players.json
 banned-ips.json
 usercache.json
 
-# OS / Editor
+# OS / Editor / Local custom mod build outputs
+custom-mods/*/build/
 .DS_Store
 __pycache__/
 *.pyc
