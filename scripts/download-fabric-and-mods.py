@@ -28,6 +28,7 @@ TARGET_SLUGS = [
     "skinrestorer",
     "universal-graves",
     "fallingtree",
+    "veinminer",
     "rightclickharvest",
     "the-block-keeps-ticking",
     "ecl",

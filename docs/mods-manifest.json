@@ -152,6 +152,13 @@
       "sha512": "50282d902713dfbce4116ff3763c4f403fa3f50b45418e582dcd2c5107549943be702af29777d21ef96e2fd7bcb3956495ec3ff3068aae2f30d8c5c0502116bf"
     },
     {
+      "slug": "veinminer",
+      "category": "qol",
+      "filename": "veinminer-fabric-2.14.1.jar",
+      "size_bytes": 994258,
+      "sha512": "f2afeba56c9f5cd15fd92da61470930f32f35a23f5ecb956986487c11224325aaf8c91363c02639ce3f52a3e7d1bc2160dfe47aba4327184ce5f8fdd62552ad3"
+    },
+    {
       "slug": "xaeros-minimap",
       "category": "map",
       "filename": "xaerominimap-fabric-26.4-26.6.4.jar",

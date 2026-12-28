@@ -30,7 +30,7 @@ if [ "${FRP_AUTH_TOKEN}" = "REPLACE_WITH_STRONG_FRP_TOKEN" ] || [ "${RCON_PASSWO
 fi
 
 echo "==> Step 1: Installing OpenJDK 25 and preparing /home/mc on ${SSH_HOST}..."
-ssh "${SSH_HOST}" 'sh -c "set -e; sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jre-headless; id -u mc >/dev/null 2>&1 || sudo useradd -r -m -d /home/mc -s /usr/sbin/nologin mc; sudo usermod -aG mc trozure; sudo mkdir -p /home/mc/server/mods /home/mc/server/config/EasyAuth /home/mc/server/config/skinrestorer/skins /home/mc/server/config/xaero/lib /home/mc/server/config/xaero/world-map /home/mc/server/config/xaero/minimap /home/mc/backups /home/mc/frp; sudo chown -R mc:mc /home/mc; sudo chmod 750 /home/mc; sudo chmod 775 /home/mc/server /home/mc/server/mods /home/mc/backups /home/mc/frp"'
+ssh "${SSH_HOST}" 'sh -c "set -e; sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jre-headless; id -u mc >/dev/null 2>&1 || sudo useradd -r -m -d /home/mc -s /usr/sbin/nologin mc; sudo usermod -aG mc trozure; sudo mkdir -p /home/mc/server/mods /home/mc/server/config/EasyAuth /home/mc/server/config/skinrestorer/skins /home/mc/server/config/Veinminer /home/mc/server/config/xaero/lib /home/mc/server/config/xaero/world-map /home/mc/server/config/xaero/minimap /home/mc/backups /home/mc/frp; sudo chown -R mc:mc /home/mc; sudo chmod 750 /home/mc; sudo chmod 775 /home/mc/server /home/mc/server/mods /home/mc/backups /home/mc/frp"'
 
 echo "==> Step 2: Downloading Fabric ${MC_VERSION} and verified server-side mods..."
 ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY='${DOWNLOAD_HTTP_PROXY}' python3 -u -" \
@@ -58,6 +58,7 @@ ssh "${SSH_HOST}" "sudo tee /home/mc/nightly-pregen.py >/dev/null" < "${REPO_ROO
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/main.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/main.conf"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/EasyAuth/extended.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/easyauth/extended.conf"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/skinrestorer/config.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/skinrestorer/config.json"
+ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/Veinminer/settings.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/veinminer/settings.json"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/xaero/lib/common.cfg >/dev/null" < "${REPO_ROOT}/debian-x86/mc/xaero/lib-common.cfg"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/xaero/world-map/common.cfg >/dev/null" < "${REPO_ROOT}/debian-x86/mc/xaero/world-map-common.cfg"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/xaero/minimap/common.cfg >/dev/null" < "${REPO_ROOT}/debian-x86/mc/xaero/minimap-common.cfg"
