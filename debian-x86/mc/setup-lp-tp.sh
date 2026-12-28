@@ -9,7 +9,11 @@ set -euo pipefail
 # - Creates high-weight 'admin' group so OP players keep unrestricted privileges.
 
 MC_CMD="/home/mc/server/mc-cmd.sh"
-ADMIN_USER="${1:-zuretz}"
+if [ "$#" -gt 0 ]; then
+  ADMIN_USERS=("$@")
+else
+  ADMIN_USERS=("Trozure" "zuretz")
+fi
 
 run_lp() {
   "${MC_CMD}" "lp $*"
@@ -33,7 +37,7 @@ for sub in align anchored as at facing if on positioned rotated store summon unl
   run_lp "group default permission set minecraft.command.execute.${sub} false"
 done
 
-echo "==> Configuring admin group (weight 100) for OP user '${ADMIN_USER}'..."
+echo "==> Configuring admin group (weight 100) for OP user(s): ${ADMIN_USERS[*]}..."
 run_lp "creategroup admin" || true
 run_lp "group admin setweight 100"
 run_lp "group admin permission set minecraft.command.* true"
@@ -47,9 +51,10 @@ for sub in align anchored as at facing if on positioned rotated store summon unl
   run_lp "group admin permission set minecraft.command.execute.${sub} true"
 done
 run_lp "group admin permission set luckperms.* true"
-if [ -n "${ADMIN_USER}" ]; then
+for ADMIN_USER in "${ADMIN_USERS[@]}"; do
+  [ -n "${ADMIN_USER}" ] || continue
   ADMIN_UUID=$(python3 -c 'import hashlib,sys,uuid; h=bytearray(hashlib.md5(("OfflinePlayer:"+sys.argv[1]).encode()).digest()); h[6]=(h[6]&0x0f)|0x30; h[8]=(h[8]&0x3f)|0x80; print(uuid.UUID(bytes=bytes(h)))' "${ADMIN_USER}")
   run_lp "user ${ADMIN_UUID} parent add admin"
-fi
+done
 
 echo "==> LuckPerms teleport permissions configured."
