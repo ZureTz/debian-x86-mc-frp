@@ -1,0 +1,38 @@
+{
+  "defaultPageLimit": 10,
+  "defaultNavigationMethods": [
+    "actionbar"
+  ],
+  "CommandPermission": {
+    "privateList": 0,
+    "privateAdd": 0,
+    "privateEdit": 0,
+    "privateRemove": 0,
+    "privateNavigate": 0,
+    "privateTp": 0,
+    "add": 0,
+    "edit": 0,
+    "remove": 0,
+    "navigate": 0,
+    "tp": 0,
+    "reload": 2,
+    "upload": 0,
+    "uploadDelete": 4,
+    "remoteList": 0,
+    "remoteTp": 2
+  },
+  "Features": {
+    "addWaypointFromChatSharing": true,
+    "sendXaerosWorldId": false,
+    "compressChunkedMessages": true,
+    "waypointUploadPlatforms": [
+      "xaero",
+      "voxelmap"
+    ],
+    "broadcastFeedback": "all"
+  },
+  "privateWaypoints": {
+    "maxWaypointsPerPlayer": 1000,
+    "maxListsPerPlayer": 100
+  }
+}

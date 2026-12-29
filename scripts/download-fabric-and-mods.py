@@ -40,6 +40,8 @@ TARGET_SLUGS = [
     "ledger",
     "xaeros-world-map",
     "xaeros-minimap",
+    "server_waypoint",
+    "mapsyncer-for-xaeroworldmap",
     # Combat / Weapon / Enchantment QoL
     "better-than-mending",
     "grind-enchantments",

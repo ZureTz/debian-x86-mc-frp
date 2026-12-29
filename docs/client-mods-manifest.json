@@ -2,7 +2,7 @@
   "minecraft": "26.4.1",
   "fabric_loader": ">=0.20.1",
   "java_required": "25",
-  "note": "Client-side incremental mod list matching debian-x86 server update (22 feature mods + 7 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
+  "note": "Client-side incremental mod list matching debian-x86 server update (24 feature mods + 8 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
   "libraries": [
     {
       "slug": "fabric-api",
@@ -268,6 +268,24 @@
       "filename": "tweakeroo-fabric-26.4.1-0.31.3.jar",
       "url": "https://cdn.modrinth.com/data/t5wuYk45/versions/6ZYCvYJV/tweakeroo-fabric-26.4.1-0.31.3.jar",
       "sha512": "76d243f67e4901a265b0c486f732d8f45777d1264c110becc2803efe3e50bc57ad01f897293e2cf16f50755b777dba7d50be9d5a47d00d0061ec42eb79c96cea"
+    },
+    {
+      "slug": "server_waypoint",
+      "title": "Server Waypoint",
+      "side": "both_installed",
+      "version": "4.1.1",
+      "filename": "server_waypoint-4.1.1-fabric-mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/UyBaYBa7/versions/s4qBGTly/server_waypoint-4.1.1-fabric-mc26.4.jar",
+      "sha512": "df61c40c0f9c8c56c63225dcb669fac3c2deea4255f5f6a8bb010a7cfcd37cbadf10ebb613f72008da38e3388a8f26d4fecf431928c3708659340a766ee5076e"
+    },
+    {
+      "slug": "mapsyncer-for-xaeroworldmap",
+      "title": "MapSyncer-for-XaeroWorldmap",
+      "side": "both_installed",
+      "version": "v1.0.6-fabric-26.4",
+      "filename": "mapsyncer-1.0.6-fabric-26.4.jar",
+      "url": "https://cdn.modrinth.com/data/AW5A8Q2T/versions/QiT1QqSQ/mapsyncer-1.0.6-fabric-26.4.jar",
+      "sha512": "814131498634461db506cd444dae100727a3e6377dee8b0f4e7f7d1a2e41b5594f78bc541d084040786ffad4ba9b648adf34a357c638c3a00609bc0dd569f5bd"
     }
   ]
 }

@@ -410,6 +410,20 @@
       "filename": "weaponmaster-fabric-26.4.1-4.4.4.jar",
       "size_bytes": 307557,
       "sha512": "ff74cad32665eb3395ac6696f3d6b1767318eefd9f6dd053091778db3f96191f5f1132baad90fde3c914267bbc4395bf9326a78ad014df848403bec20047ea27"
+    },
+    {
+      "slug": "server_waypoint",
+      "category": "map",
+      "filename": "server_waypoint-4.1.1-fabric-mc26.4.jar",
+      "size_bytes": 2980093,
+      "sha512": "df61c40c0f9c8c56c63225dcb669fac3c2deea4255f5f6a8bb010a7cfcd37cbadf10ebb613f72008da38e3388a8f26d4fecf431928c3708659340a766ee5076e"
+    },
+    {
+      "slug": "mapsyncer-for-xaeroworldmap",
+      "category": "map",
+      "filename": "mapsyncer-1.0.6-fabric-26.4.jar",
+      "size_bytes": 646064,
+      "sha512": "814131498634461db506cd444dae100727a3e6377dee8b0f4e7f7d1a2e41b5594f78bc541d084040786ffad4ba9b648adf34a357c638c3a00609bc0dd569f5bd"
     }
   ]
 }

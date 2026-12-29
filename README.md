@@ -22,9 +22,9 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **Vanilla+ 优化、远景 LOD、地图全员位置、武器/附魔 QoL 与家具/建筑/仓库扩展（58 个服务端 JAR）**：
-   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，并新增 22 个功能 Mod + 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲以及 Tom's Simple Storage 轻量仓库）。
-   - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`）。
+3. **Vanilla+ 优化、远景 LOD、地图/标点全服同步、武器/附魔 QoL 与家具/建筑/仓库扩展（60 个服务端 JAR）**：
+   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，并新增 24 个功能 Mod + 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库，以及 **Server Waypoint** 全服标点自动同步与 **MapSyncer** 全服大地图迷雾增量同步）。
+   - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`、`server_waypoint:`、`mapsyncer:`）。
    - 完整服务端版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)，客户端增量同步清单见 [`docs/client-mods-manifest.json`](docs/client-mods-manifest.json)。
 4. **公网离线服安全加固与内网/Tailscale 免密登录**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
@@ -45,7 +45,7 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   ├── mods-manifest.json                # 58 个已装服务端 Mod 的版本与 SHA-512 清单
+│   ├── mods-manifest.json                # 60 个已装服务端 Mod 的版本与 SHA-512 清单
 │   └── client-mods-manifest.json         # 客户端同步增量 Mod 清单（含直链与 SHA-512）
 ├── custom-mods/
 │   └── easyauth-trusted-subnets/         # 自研纯服务端伴侣 Mod：Tailscale + 本地 LAN 网段自动免密登录
@@ -69,10 +69,13 @@ flowchart LR
 │   │   │   └── config.json               # SkinRestorer 简体中文与默认经典 Steve 皮肤配置
 │   │   ├── veinminer/
 │   │   │   └── settings.json             # VeinMiner 挖矿连锁配置（潜行单挖、合并掉落、上限 64）
-│   │   └── xaero/
-│   │       ├── lib-common.cfg            # XaeroLib 配置（开启 everyone_tracks_everyone）
-│   │       ├── world-map-common.cfg      # Xaero World Map 配置（禁用自定义状态效果保原版兼容）
-│   │       └── minimap-common.cfg        # Xaero Minimap 配置（禁用自定义状态效果保原版兼容）
+│   │   ├── xaero/
+│   │   │   ├── lib-common.cfg            # XaeroLib 配置（开启 everyone_tracks_everyone）
+│   │   │   ├── world-map-common.cfg      # Xaero World Map 配置（禁用自定义状态效果保原版兼容）
+│   │   │   └── minimap-common.cfg        # Xaero Minimap 配置（禁用自定义状态效果保原版兼容）
+│   │   ├── server-waypoint/
+│   │   │   └── config.json               # Server Waypoint 全服标点同步配置（关重复 worldId，开全员上传/传送）
+│   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、10 分钟自动增量、1 MiB/s）
 │   ├── frp/
 │   │   └── frpc.toml.example             # FRP 客户端配置模板
 │   └── systemd/
@@ -100,7 +103,7 @@ flowchart LR
 
 ---
 
-## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 58 个 JAR）
+## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 60 个 JAR）
 
 | 分类 | Mod 名称 | 版本 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -112,7 +115,8 @@ flowchart LR
 | 性能优化 | **Clumps** | `26.4.1.1` | 合并散落经验球为大经验球，消除连锁挖矿与经验塔卡顿 |
 | 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
 | 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比、200 Mbps 下设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
-| 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果保持纯原版兼容；`EasyAuth` 放行登录前握手通道 `xaeroworldmap:` / `xaerominimap:` / `xaerolib:` / `distanthorizons:`） |
+| 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果） |
+| 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突）；全服已探索大地图区域每 10 分钟单线程自动增量同步（1 MiB/s 限速） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
 | 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.0.0` | 公网 FRP 离线服强制密码登录（`/register`、`/login`）；直连 Tailscale（`100.64.0.0/10`、`fd7a:115c:a1e0::/48`）与局域网（`192.168.32.0/24`）自动免密登录，硬拒绝回环 `127.0.0.1` |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
