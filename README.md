@@ -77,7 +77,7 @@ flowchart LR
 │   │   │   └── minimap-common.cfg        # Xaero Minimap 配置（禁用自定义状态效果保原版兼容）
 │   │   ├── server-waypoint/
 │   │   │   └── config.json               # Server Waypoint 全服标点同步配置（关重复 worldId，开全员上传/传送）
-│   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、10 分钟自动增量、1 MiB/s）
+│   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、每日 05:30 定时更新、进服自动同步、1 MiB/s）
 │   ├── frp/
 │   │   └── frpc.toml.example             # FRP 客户端配置模板
 │   ├── nut/
@@ -129,7 +129,7 @@ flowchart LR
 | 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
 | 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比、200 Mbps 下设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
 | 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果） |
-| 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突；客户端可配自研 `xaero-default-server-waypoint` 实现按 `B`/地图默认新建标点即全服同步）；全服已探索大地图区域每 10 分钟单线程自动增量同步（1 MiB/s 限速） |
+| 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突；客户端可配自研 `xaero-default-server-waypoint` 实现按 `B`/地图默认新建标点即全服同步）；全服已探索大地图区域每日 `05:30` 单线程定时增量更新 + 进服自动同步（在线零周期弹窗打扰，1 MiB/s 限速） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
 | 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.0.0` | 公网 FRP 离线服强制密码登录（`/register`、`/login`）；直连 Tailscale（`100.64.0.0/10`、`fd7a:115c:a1e0::/48`）与局域网（`192.168.32.0/24`）自动免密登录，硬拒绝回环 `127.0.0.1` |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
