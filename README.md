@@ -30,7 +30,8 @@ flowchart LR
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
    - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
    - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载），直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的所有玩家始终强制密码验证。
-5. **断电防护（30 分钟智能增量快照 + 启动前坏档自检 + 停服刷盘）与每日热备份/凌晨预生成**：
+5. **软硬件双层断电防护（USB UPS 动态等待优雅关机 + 30 分钟智能增量快照 + 启动前坏档自检）与每日热备份/凌晨预生成**：
+   - **USB UPS 实时数据驱动优雅关服与关机（NUT `nutdrv_qx` + `mc-ups-guard.service`）**：针对 `0665:5161`（Voltronic-QS 协议）USB UPS，通过 NUT 仅绑定回环 `127.0.0.1:3493` / `::1:3493`（零端口暴露，可供同机 Home Assistant 读取）；市电中断（`OB`）10 秒消抖后立即先行执行 RCON `save-all flush` 并通知在线玩家，随后根据实时 `ups.load`、`battery.charge`、`battery.voltage`、`battery.runtime` 动态计算等待时长（`45s ~ 480s`，N100 日常 `~13%` 负载满电等待 8 分钟，高负载自动缩短），中途来电（`OL`）自动取消倒计时；若超时仍未来电或触及任一实时安全底线（电压 `<= 11.40V`、电量 `<= 35%`、预估剩余续航 `<= 180s` 或硬件 `LB` 低电告警），先完整优雅停止 `mc-server.service`（`save-all flush` + `stop` + `sync`），再通过 `upsmon -c fsd` 执行系统关机与 UPS `shutdown.return`（来电自动恢复供电唤醒，设 `POWEROFF_WAIT=90s` 防关机临界来电卡死）。
    - **30 分钟硬链接增量快照（`mc-snapshot.timer`，每小时 `:15` / `:45` 错峰运行）**：仅在有玩家在线或自上次快照后发生玩家活动时触发（无人时不空写 SSD）；执行 RCON `save-off` → `save-all flush` → 对未变动区块硬链接复用、仅复制变动文件、对 SQLite 使用热备份 API → `save-on`，秒级完成并滚动保留最近 **48 份**，配合 `mc-snapshot list / now / restore` 一键回滚。
    - **启动前坏档自检（`mc-preflight.py`）与停服刷盘加固**：`mc-server.service` 启动前自动校验 `world/level.dat`（gzip + NBT 完整性）及 `EasyAuth/easyauth.db` / `world/ledger.sqlite`（SQLite `quick_check`）；若断电写坏 `level.dat` 则留存坏文件并自动从完好的 `level.dat_old` 或最新快照恢复，无有效备选时主动阻断启动避免生成空存档覆写世界。`stop.sh` 升级为 `save-all flush` + `stop` + 最多等待 75 秒 + `sync` 刷盘（`TimeoutStopSec=90`）。
    - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/`（自动排除可再生的 `DistantHorizons.sqlite*` 与 `*.sqlite-wal/-shm`）→ `save-on`，自动保留最近 7 天归档。
@@ -79,9 +80,19 @@ flowchart LR
 │   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、10 分钟自动增量、1 MiB/s）
 │   ├── frp/
 │   │   └── frpc.toml.example             # FRP 客户端配置模板
+│   ├── nut/
+│   │   ├── nut.conf                      # NUT standalone 模式与 POWEROFF_WAIT=90s 防电源竞态配置
+│   │   ├── ups.conf                      # 0665:5161 USB UPS (nutdrv_qx / voltronic-qs) 驱动与校准配置
+│   │   ├── upsd.conf                     # 仅监听 127.0.0.1:3493 / ::1:3493 回环配置
+│   │   ├── upsd.users.example            # 本地 upsmon 账号模板（真实密码在宿主自动生成）
+│   │   ├── upsmon.conf.example           # NUT upsmon 硬件 LB 兜底监控配置模板
+│   │   ├── mc-ups-guard.conf             # 动态等待时间与电压/电量安全底线阈值配置
+│   │   ├── mc-ups-guard.py               # 数据驱动 UPS 断电优雅关 MC + 系统关机守护进程与 CLI
+│   │   └── mc-ups-shutdown.sh            # upsmon SHUTDOWNCMD 兜底停 MC + 关机脚本
 │   └── systemd/
 │       ├── mc-server.service             # 带 CPU/内存限制的 MC 服务单元
 │       ├── frpc-mc.service               # FRP 客户端服务单元
+│       ├── mc-ups-guard.service          # UPS 断电动态等待优雅关服与关机守护服务
 │       ├── mc-backup.service             # 备份服务单元
 │       ├── mc-backup.timer               # 每日 04:30 备份定时器
 │       ├── mc-snapshot.service           # 30 分钟增量快照服务单元
@@ -98,6 +109,7 @@ flowchart LR
     ├── configure-dh.py                   # Distant Horizons 3.5.0 资源与带宽限流配置脚本
     ├── deploy-debian-beijing.sh          # 北京端 frps 一键部署脚本
     ├── deploy-debian-x86.sh              # debian-x86 端 MC + frpc + 备份一键部署脚本
+    ├── deploy-ups-nut.sh                 # debian-x86 端 NUT 驱动与 UPS 动态等待优雅关机一键部署脚本
     ├── mc-whitelist                      # Mac/本机通用白名单快速 CLI（远端自动走 SSH 转发）
     └── probe-mc-slp.py                   # 公网 Minecraft Server List Ping (SLP) 探测脚本
 ```
@@ -154,7 +166,11 @@ flowchart LR
    ```bash
    ./scripts/deploy-debian-x86.sh debian-x86
    ```
-5. 端到端公网协议探测验证：
+5. （可选）接入 USB UPS 后部署 NUT 驱动与断电优雅关机守护：
+   ```bash
+   ./scripts/deploy-ups-nut.sh debian-x86
+   ```
+6. 端到端公网协议探测验证：
    ```bash
    python3 scripts/probe-mc-slp.py <BEIJING_PUBLIC_IP> 25565
    ```
@@ -199,6 +215,12 @@ systemctl list-timers mc-backup.timer mc-pregen.timer
 mc-snapshot list                          # 查看所有增量快照与真实增量占用
 mc-snapshot now                           # 立刻强制拍一份增量快照
 sudo mc-snapshot restore latest --stop-server   # 停服并一键回滚到最新快照（自动留存当前现场）
+
+# UPS 实时状态、当前负载下的动态等待预算与断电策略自检
+mc-ups status                             # 查看市电/电池实时电压、负载与当前动态等待时长
+mc-ups simulate                           # 运行不同负载/电压跌落/LB 场景下的干跑决策表自检
+upsc ups@127.0.0.1                        # 查看 NUT 原始传感器键值（同机 HA 可连 127.0.0.1:3493）
+sudo journalctl -u mc-ups-guard -u nut-monitor -n 30 --no-pager
 
 # 服务控制与手动备份
 sudo journalctl -u mc-server -f
