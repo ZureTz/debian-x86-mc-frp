@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "xaero-default-server-waypoint",
+  "version": "1.0.0",
+  "name": "Xaero Default Server Waypoint",
+  "description": "Redirects Xaero's Minimap/World Map add-waypoint UI (B key / New Waypoint) to Server Waypoint's shared waypoint add screen automatically when connected to a Server Waypoint server.",
+  "authors": [
+    "ZureTz"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.zuretz.xaerodefaultsw.XaeroDefaultServerWaypointMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": ">=26.4",
+    "fabric-api": "*",
+    "server_waypoint": "*",
+    "xaerominimap": "*"
+  }
+}

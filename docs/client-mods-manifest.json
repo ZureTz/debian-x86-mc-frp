@@ -2,7 +2,7 @@
   "minecraft": "26.4.1",
   "fabric_loader": ">=0.20.1",
   "java_required": "25",
-  "note": "Client-side incremental mod list matching debian-x86 server update (24 feature mods + 8 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
+  "note": "Client-side incremental mod list matching debian-x86 server update (25 feature mods incl. 1 local custom companion mod + 8 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
   "libraries": [
     {
       "slug": "fabric-api",
@@ -286,6 +286,17 @@
       "filename": "mapsyncer-1.0.6-fabric-26.4.jar",
       "url": "https://cdn.modrinth.com/data/AW5A8Q2T/versions/QiT1QqSQ/mapsyncer-1.0.6-fabric-26.4.jar",
       "sha512": "814131498634461db506cd444dae100727a3e6377dee8b0f4e7f7d1a2e41b5594f78bc541d084040786ffad4ba9b648adf34a357c638c3a00609bc0dd569f5bd"
+    },
+    {
+      "slug": "xaero-default-server-waypoint",
+      "title": "Xaero Default Server Waypoint (Custom Companion Mod)",
+      "side": "client_only",
+      "source": "custom-mods/xaero-default-server-waypoint",
+      "version": "1.0.0",
+      "filename": "xaero-default-server-waypoint-1.0.0.jar",
+      "local_path": "custom-mods/xaero-default-server-waypoint/build/xaero-default-server-waypoint-1.0.0.jar",
+      "sha512": "4ee3e7c3c5f785f2bcf399444ce35d540ef3af4c4555e3115df8794672183dc1e87cb9191e8a7fc1403df54f149434ef23a3fc9df210fba8ea2830282b2d38cb",
+      "note": "Build locally via ./custom-mods/xaero-default-server-waypoint/build.sh. Redirects Xaero's default B / New Waypoint UI straight to Server Waypoint's shared add screen."
     }
   ]
 }
