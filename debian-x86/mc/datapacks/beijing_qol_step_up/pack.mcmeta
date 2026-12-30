@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "min_format": [129, 0],
+    "max_format": [129, 0],
+    "description": "Beijing QoL: Optional smooth 1-block step-up (/trigger stepup)"
+  }
+}
