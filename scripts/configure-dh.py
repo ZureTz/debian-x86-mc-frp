@@ -17,8 +17,8 @@ UPDATES = {
         "maxSyncOnLoadRequestDistance": "384",
         "generationRequestRateLimit": "25",
         "syncOnLoadRateLimit": "60",
-        "playerBandwidthLimit": "1000",
-        "globalBandwidthLimit": "2500",
+        "playerBandwidthLimit": "500",
+        "globalBandwidthLimit": "1800",
         "savedLodsOnly": "false",
     },
     "common.multiThreading": {

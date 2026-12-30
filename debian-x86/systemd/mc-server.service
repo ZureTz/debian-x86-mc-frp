@@ -16,8 +16,8 @@ RestartSec=10
 TimeoutStopSec=90
 Nice=5
 CPUQuota=280%
-MemoryHigh=4200M
-MemoryMax=4600M
+MemoryHigh=5000M
+MemoryMax=5400M
 NoNewPrivileges=true
 
 [Install]

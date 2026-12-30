@@ -21,7 +21,7 @@ flowchart LR
    - 如需将 `frpc` 锁定到指定双出口网卡，请参阅 [`docs/egress-routing-spec.md`](docs/egress-routing-spec.md)。
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
-   - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=4200M`、`MemoryMax=4600M`、`Nice=5`，保障同机 `mihomo` 与 Home Assistant 稳定运行。
+   - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=5000M`、`MemoryMax=5400M`、`Nice=5`（支持最高 20 人同时在线并留足 Java 25 堆外内存余量），保障同机 `mihomo` 与 Home Assistant 稳定运行。
 3. **Vanilla+ 优化、远景 LOD、地图/标点全服同步、武器/附魔 QoL 与家具/建筑/仓库扩展（60 个服务端 JAR）**：
    - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，并新增 24 个功能 Mod + 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库，以及 **Server Waypoint** 全服标点自动同步与 **MapSyncer** 全服大地图迷雾增量同步）。
    - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`、`server_waypoint:`、`mapsyncer:`）。
@@ -77,7 +77,12 @@ flowchart LR
 │   │   │   └── minimap-common.cfg        # Xaero Minimap 配置（禁用自定义状态效果保原版兼容）
 │   │   ├── server-waypoint/
 │   │   │   └── config.json               # Server Waypoint 全服标点同步配置（关重复 worldId，开全员上传/传送）
-│   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、每日 05:30 定时更新、进服自动同步、1 MiB/s）
+│   │   ├── servercore/
+│   │   │   ├── config.yml                # ServerCore 20 人调优（动态视距/刷怪稳帧 target-mspt=38 + 实体激活距离）
+│   │   │   └── optimizations.yml         # ServerCore 异步区块加载与刻列表缓存优化
+│   │   ├── datapacks/
+│   │   │   └── beijing_qol_step_up/      # 纯服务端原生 Datapack：手柄/可选 1 格平滑上坡（/trigger stepup，潜行自动恢复 0.6）
+│   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、每日 05:30 定时更新、进服自动同步、512 KB/s）
 │   ├── frp/
 │   │   └── frpc.toml.example             # FRP 客户端配置模板
 │   ├── nut/
@@ -122,14 +127,14 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | 性能优化 | **Lithium** | `0.27.1+mc26.4` | 优化物理、AI、区块刻，不改原版机制 |
 | 性能优化 | **FerriteCore** | `9.0.0` | 降低服务端内存占用 |
-| 性能优化 | **ServerCore** | `1.6.2+26.4.1` | 动态视距、实体激活与刷怪调优 |
+| 性能优化 | **ServerCore** | `1.6.2+26.4.1` | 20 人动态视距/刷怪稳帧（`target-mspt=38`）、实体激活距离（`activation-range`）与防冲入未加载区块卡顿 |
 | 性能优化 | **Alternate Current** | `1.9.0` | 高效红石粉更新算法 |
 | 性能优化 | **Krypton** | `0.3.3` | 服务端网络协议栈底层优化（集成 Velocity Native 加速压缩/加解密） |
 | 性能优化 | **Clumps** | `26.4.1.1` | 合并散落经验球为大经验球，消除连锁挖矿与经验塔卡顿 |
 | 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
-| 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比、200 Mbps 下设单人 `1000 KB/s` / 全服 `2500 KB/s`） |
+| 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比；适配本地晚高峰 50~100 Mbps 上行设单人 `500 KB/s` / 全服总限速 `1800 KB/s`） |
 | 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果） |
-| 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突；客户端可配自研 `xaero-default-server-waypoint` 实现按 `B`/地图默认新建标点即全服同步）；全服已探索大地图区域每日 `05:30` 单线程定时增量更新 + 进服自动同步（在线零周期弹窗打扰，1 MiB/s 限速） |
+| 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突；客户端可配自研 `xaero-default-server-waypoint` 实现按 `B`/地图默认新建标点即全服同步）；全服已探索大地图区域每日 `05:30` 单线程定时增量更新 + 进服自动同步（在线零周期弹窗打扰，512 KB/s 限速防晚高峰抢带宽） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
 | 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.0.0` | 公网 FRP 离线服强制密码登录（`/register`、`/login`）；直连 Tailscale（`100.64.0.0/10`、`fd7a:115c:a1e0::/48`）与局域网（`192.168.32.0/24`）自动免密登录，硬拒绝回环 `127.0.0.1` |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
@@ -195,8 +200,9 @@ mc-whitelist reset-pw Alice               # 重置玩家 EasyAuth 密码（允�
 # /skin set mojang <正版玩家名>           # 套用正版皮肤
 # /skin set collection steve              # 切回默认经典 Steve
 
-# 区块常驻加载（ECL，玩家在游戏内聊天框执行）
+# 区块常驻加载与手柄平滑上坡（玩家在游戏内聊天框执行）
 # /trigger ecl                            # 打开可点击菜单：添加/移除当前区块强加载、开关常驻雷达提示
+# /trigger stepup                         # 自助开关 1 格平滑上坡（1.05 步高，潜行时自动回退原版 0.6 防误迈边沿）
 
 # 闲时预生成区块（减少探索跑图时的 CPU 尖峰，支持 pause/continue/limit/trim）
 /home/mc/server/mc-cmd.sh "chunky quiet 60"
