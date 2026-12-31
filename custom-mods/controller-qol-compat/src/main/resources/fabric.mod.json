@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "controller_qol_compat",
+  "version": "1.4.0",
+  "name": "Controller QoL Compat",
+  "description": "Console-grade Controlify support with GTA/RDR2 HUD hotbar wheel, last-slot quick-swap, analog full-tilt auto-sprint, aim friction, LRU smart tool switching, REI lookup, and native on-button/corner guides across Xaero, Server Waypoint, Villager Trading, Stonecutter, Enchanting/Easy Magic, Crafting Tables, Tom's Storage, Client Sort, and REI.",
+  "authors": [
+    "zuretz"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.zuretz.controllerqol.ControllerQolClientMod"
+    ],
+    "controlify": [
+      "com.zuretz.controllerqol.ControllerQolEntrypoint"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4-",
+    "controlify": "*"
+  },
+  "suggests": {
+    "xaeroworldmap": "*",
+    "xaerominimap": "*",
+    "server_waypoint": "*",
+    "roughlyenoughitems": "*",
+    "clientsort": "*"
+  }
+}

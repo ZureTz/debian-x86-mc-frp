@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141418">
+<title>MC 手机快捷输入</title>
+<style>
+  :root {
+    --mc-bg: #121216;
+    --mc-panel: #1E1E24;
+    --mc-obsidian: rgba(6, 6, 10, 0.92);
+    --mc-stone: #6E6E74;
+    --mc-stone-hi: #A8A8B0;
+    --mc-stone-lo: #34343A;
+    --mc-green: #3C8527;
+    --mc-green-hi: #58B43E;
+    --mc-green-lo: #204E13;
+    --mc-gold: #FFAA00;
+    --mc-yellow: #FFFF55;
+    --mc-aqua: #55FFFF;
+    --mc-lime: #55FF55;
+    --mc-red: #FF5555;
+    --mc-gray: #AAAAAA;
+    --mc-text: #F4F4F6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100dvh;
+    overflow: hidden;
+    background-color: var(--mc-bg);
+    background-image:
+      linear-gradient(45deg, #17171c 25%, transparent 25%),
+      linear-gradient(-45deg, #17171c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #17171c 75%),
+      linear-gradient(-45deg, transparent 75%, #17171c 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    color: var(--mc-text);
+    font-family: "Unifont", "Fusion Pixel", ui-monospace, "SF Mono", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 680px;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top, 6px) 8px env(safe-area-inset-bottom, 8px) 8px;
+    gap: 6px;
+  }
+  .mc-box {
+    background: var(--mc-obsidian);
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 2px #2c2c34;
+  }
+  .mc-btn {
+    appearance: none;
+    background: var(--mc-stone);
+    color: #FFF;
+    text-shadow: 2px 2px 0 #222;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 11px;
+    cursor: pointer;
+    user-select: none;
+    border: 2px solid #000;
+    box-shadow:
+      inset 2px 2px 0 var(--mc-stone-hi),
+      inset -2px -2px 0 var(--mc-stone-lo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .mc-btn:active {
+    background: #555562;
+    box-shadow:
+      inset 2px 2px 0 var(--mc-stone-lo),
+      inset -2px -2px 0 var(--mc-stone-hi);
+    transform: translateY(1px);
+  }
+  .mc-btn.green {
+    background: var(--mc-green);
+    box-shadow:
+      inset 2px 2px 0 var(--mc-green-hi),
+      inset -2px -2px 0 var(--mc-green-lo);
+  }
+  .mc-btn.green:active {
+    background: #2f6c1e;
+  }
+  .mc-btn.gold {
+    background: #8B6212;
+    color: var(--mc-yellow);
+    box-shadow:
+      inset 2px 2px 0 #C9932B,
+      inset -2px -2px 0 #4D3507;
+  }
+  .mc-btn.sm {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    background: var(--mc-red);
+    border: 2px solid #000;
+    flex-shrink: 0;
+  }
+  .dot.online { background: var(--mc-lime); }
+  .title-text {
+    font-size: 14px;
+    font-weight: 700;
+    text-shadow: 2px 2px 0 #111;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .coords-badge {
+    font-size: 12px;
+    color: var(--mc-aqua);
+    text-shadow: 1px 1px 0 #000;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Target Switcher Tabs */
+  .targets-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+    padding-bottom: 1px;
+  }
+  .targets-bar::-webkit-scrollbar { display: none; }
+  .target-chip {
+    background: #23232B;
+    color: #C8C8D0;
+    border: 2px solid #000;
+    box-shadow: inset 1px 1px 0 #454552, inset -1px -1px 0 #141418;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .target-chip.active {
+    background: #363648;
+    color: var(--mc-yellow);
+    box-shadow: inset 0 0 0 2px var(--mc-gold);
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  /* Main Area: Chat Log / Sign Preview / Waypoint Presets */
+  .main-stage {
+    flex: 1 1 auto;
+    min-height: 54px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chat-line {
+    font-size: 13px;
+    line-height: 1.45;
+    word-break: break-word;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .chat-empty {
+    margin: auto;
+    text-align: center;
+    color: #777784;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Presets Panel */
+  .preset-section-title {
+    font-size: 12px;
+    color: var(--mc-gold);
+    margin-bottom: 4px;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .preset-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Sign 4-line Wooden Preview */
+  .sign-board {
+    background: #87663B;
+    border: 3px solid #000;
+    box-shadow: inset 2px 2px 0 #A88352, inset -2px -2px 0 #594122;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: auto 0;
+  }
+  .sign-row {
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid transparent;
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .sign-row.active {
+    border-color: var(--mc-yellow);
+    background: rgba(255, 255, 85, 0.22);
+  }
+
+  /* Minecraft Yellow Auto-Complete Box */
+  .suggest-panel {
+    display: none;
+    flex-direction: column;
+    background: rgba(4, 4, 8, 0.96);
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 1px #4A4A55;
+    flex-shrink: 0;
+    max-height: 126px;
+  }
+  .suggest-panel.visible { display: flex; }
+  .usage-bar {
+    display: none;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: var(--mc-gray);
+    background: rgba(24, 24, 32, 0.95);
+    border-bottom: 1px solid #2A2A34;
+    white-space: nowrap;
+    overflow-x: auto;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .usage-bar.visible { display: block; }
+  .usage-bar.error { color: var(--mc-red); }
+  .suggest-list {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 6px 8px;
+    align-items: center;
+  }
+  .suggest-item {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #DCDCE4;
+    background: #1B1B22;
+    border: 1px solid #3A3A46;
+    text-shadow: 1px 1px 0 #000;
+    cursor: pointer;
+    user-select: none;
+  }
+  .suggest-item.selected {
+    color: var(--mc-yellow);
+    background: #2C2A14;
+    border-color: var(--mc-yellow);
+  }
+  .suggest-tip {
+    font-size: 11px;
+    color: var(--mc-gray);
+    margin-left: 5px;
+    font-weight: 400;
+  }
+
+  /* Quick Toolbar */
+  .quick-bar {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .quick-bar::-webkit-scrollbar { display: none; }
+
+  /* Input Row */
+  .input-row {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+    flex-shrink: 0;
+  }
+  .mc-input-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    background: #050508;
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 2px #6E6E78;
+  }
+  .mc-input-wrap:focus-within {
+    box-shadow: inset 0 0 0 2px #FFFFFF;
+  }
+  #textInput {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 16px; /* >=16px prevents iOS Safari auto-zoom! */
+    padding: 10px 10px;
+    text-shadow: 1px 1px 0 #000;
+  }
+  #textInput.is-cmd {
+    color: var(--mc-aqua);
+  }
+  #textInput::placeholder {
+    color: #70707C;
+  }
+
+  /* Toast feedback */
+  .toast {
+    position: fixed;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 16, 20, 0.95);
+    color: var(--mc-yellow);
+    border: 2px solid var(--mc-gold);
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 1px 1px 0 #000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+
+  /* PIN Modal */
+  .pin-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 8, 12, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .pin-overlay.visible { display: flex; }
+  .pin-card {
+    width: 100%;
+    max-width: 320px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  .pin-input {
+    width: 100%;
+    background: #000;
+    border: 2px solid #A0A0AA;
+    color: var(--mc-yellow);
+    font-family: inherit;
+    font-size: 24px;
+    letter-spacing: 6px;
+    text-align: center;
+    padding: 10px;
+    outline: none;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header mc-box">
+    <div class="status-left">
+      <div id="connDot" class="dot"></div>
+      <div id="modeTitle" class="title-text">连接游戏中...</div>
+    </div>
+    <div id="coordsBadge" class="coords-badge"></div>
+  </div>
+
+  <div id="targetsBar" class="targets-bar"></div>
+
+  <div id="mainStage" class="main-stage mc-box">
+    <div class="chat-empty">连接成功后可直接用手机拼音 / 语音打字<br>打开游戏内路径点或搜索框时会自动实时同步</div>
+  </div>
+
+  <div id="suggestPanel" class="suggest-panel">
+    <div id="usageBar" class="usage-bar"></div>
+    <div id="suggestList" class="suggest-list"></div>
+  </div>
+
+  <div id="quickBar" class="quick-bar">
+    <button type="button" class="mc-btn sm" data-no-blur="1" id="btnSlash">/ 指令</button>
+    <button type="button" class="mc-btn sm" data-no-blur="1" id="btnAt">@ 玩家</button>
+    <button type="button" class="mc-btn sm" data-no-blur="1" id="btnCoords">📍 坐标</button>
+    <button type="button" class="mc-btn sm" data-no-blur="1" id="btnClear">清空</button>
+    <button type="button" class="mc-btn sm gold" data-no-blur="1" id="btnSaveWp" style="display:none;">✔ 直接保存路径点</button>
+    <button type="button" class="mc-btn sm gold" data-no-blur="1" id="btnNextLine" style="display:none;">下一行 ↵</button>
+  </div>
+
+  <form id="inputForm" class="input-row" autocomplete="off">
+    <div class="mc-input-wrap">
+      <input id="textInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="输入中文、语音转文字或 /指令...">
+    </div>
+    <button type="button" class="mc-btn" data-no-blur="1" id="btnTab" title="自动补全 / 循环切换候选词">Tab ⇥</button>
+    <button type="submit" class="mc-btn green" data-no-blur="1" id="btnSubmit">发送</button>
+  </form>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="pinOverlay" class="pin-overlay">
+  <div class="pin-card mc-box">
+    <div style="font-size:16px;font-weight:700;color:var(--mc-yellow);text-shadow:2px 2px 0 #000;">输入游戏内 4 位配对码</div>
+    <div style="font-size:12px;color:var(--mc-gray);line-height:1.5;">打开游戏虚拟键盘左上角即可查看 PIN<br>验证一次后手机会自动记住</div>
+    <input id="pinInput" class="pin-input" type="tel" maxlength="16" inputmode="numeric" placeholder="0000">
+    <button type="button" class="mc-btn green" id="btnPinConfirm">连接游戏</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "mc_mobile_input_pin";
+  const WP_PRESETS = ["基地", "家", "矿洞", "村庄", "下界门", "末地门", "刷怪塔", "遗迹", "沉船", "临时"];
+  const CHAT_QUICK = ["来了", "等我一下", "睡一下觉", "这里有好东西"];
+
+  // Extract ?k=<pin> on first scan/visit and clean URL bar
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlPin = urlParams.get("k");
+  if (urlPin) {
+    localStorage.setItem(STORAGE_KEY, urlPin.trim());
+    urlParams.delete("k");
+    const cleanSearch = urlParams.toString();
+    window.history.replaceState({}, "", window.location.pathname + (cleanSearch ? "?" + cleanSearch : ""));
+  }
+
+  let pin = localStorage.getItem(STORAGE_KEY) || "";
+  let targets = [];
+  let activeTargetId = "chat";
+  let manualTargetOverride = null;
+  let lastRecommendedTarget = "";
+  let playerCoords = "";
+  let lastChatHash = "";
+  let isComposing = false;
+  let lastLocalEditAt = 0;
+
+  // Auto-complete & Tab-cycle state
+  let suggestions = [];
+  let selectedSugIdx = 0;
+  let tabCycleState = null; // { baseText, items, idx }
+  let completeSeq = 0;
+  let syncTimer = null;
+  let completeTimer = null;
+
+  const connDot = document.getElementById("connDot");
+  const modeTitle = document.getElementById("modeTitle");
+  const coordsBadge = document.getElementById("coordsBadge");
+  const targetsBar = document.getElementById("targetsBar");
+  const mainStage = document.getElementById("mainStage");
+  const suggestPanel = document.getElementById("suggestPanel");
+  const usageBar = document.getElementById("usageBar");
+  const suggestList = document.getElementById("suggestList");
+  const textInput = document.getElementById("textInput");
+  const btnTab = document.getElementById("btnTab");
+  const btnSubmit = document.getElementById("btnSubmit");
+  const btnSlash = document.getElementById("btnSlash");
+  const btnAt = document.getElementById("btnAt");
+  const btnCoords = document.getElementById("btnCoords");
+  const btnClear = document.getElementById("btnClear");
+  const btnSaveWp = document.getElementById("btnSaveWp");
+  const btnNextLine = document.getElementById("btnNextLine");
+  const pinOverlay = document.getElementById("pinOverlay");
+  const pinInput = document.getElementById("pinInput");
+  const btnPinConfirm = document.getElementById("btnPinConfirm");
+  const toastEl = document.getElementById("toast");
+
+  // Keep mobile keyboard open when tapping toolbar / suggestion buttons
+  document.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest("[data-no-blur]");
+    if (btn && document.activeElement === textInput) {
+      e.preventDefault();
+    }
+  });
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1300);
+  }
+
+  async function apiFetch(path, method = "GET", bodyObj = null) {
+    const headers = { "X-MC-Pin": pin };
+    const opts = { method, headers };
+    if (bodyObj !== null) {
+      headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(bodyObj);
+    }
+    const resp = await fetch(path, opts);
+    if (resp.status === 401) {
+      pinOverlay.classList.add("visible");
+      connDot.classList.remove("online");
+      throw new Error("AUTH_REQUIRED");
+    }
+    pinOverlay.classList.remove("visible");
+    return await resp.json();
+  }
+
+  btnPinConfirm.addEventListener("click", async () => {
+    pin = pinInput.value.trim();
+    localStorage.setItem(STORAGE_KEY, pin);
+    try {
+      await apiFetch("/api/ping");
+      pinOverlay.classList.remove("visible");
+      pollState();
+    } catch (_) {
+      showToast("PIN 不正确，请查看虚拟键盘左上角");
+    }
+  });
+
+  function currentTargetObj() {
+    return targets.find(t => t.id === activeTargetId) || targets[0] || { id: "chat", kind: "chat", label: "公屏聊天 / 指令" };
+  }
+
+  function updateInputStyling() {
+    const t = currentTargetObj();
+    const isChat = t.kind === "chat";
+    textInput.classList.toggle("is-cmd", isChat && textInput.value.startsWith("/"));
+    btnTab.style.display = isChat ? "inline-flex" : "none";
+    btnSlash.style.display = isChat ? "inline-flex" : "none";
+    btnAt.style.display = isChat ? "inline-flex" : "none";
+    btnSaveWp.style.display = t.canDirectSaveWaypoint ? "inline-flex" : "none";
+    btnNextLine.style.display = (t.kind === "sign" && t.lineIndex < 3) ? "inline-flex" : "none";
+
+    if (isChat) {
+      btnSubmit.textContent = "发送";
+      textInput.placeholder = "输入中文、语音或 /指令...";
+    } else if (t.kind === "rei") {
+      btnSubmit.textContent = "完成";
+      textInput.placeholder = "输入中文实时搜索 REI 物品...";
+    } else if (t.kind === "sign") {
+      btnSubmit.textContent = "完成牌子";
+      textInput.placeholder = "输入告示牌第 " + (t.lineIndex + 1) + " 行文字...";
+    } else {
+      btnSubmit.textContent = "填入完成";
+      textInput.placeholder = "正在实时同步至：" + t.label;
+    }
+    modeTitle.textContent = (isChat ? "💬 " : "✎ ") + t.label;
+  }
+
+  function renderTargetsBar() {
+    if (targets.length <= 1) {
+      targetsBar.innerHTML = "";
+      targetsBar.style.display = "none";
+      return;
+    }
+    targetsBar.style.display = "flex";
+    targetsBar.innerHTML = "";
+    targets.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.noBlur = "1";
+      btn.className = "target-chip" + (t.id === activeTargetId ? " active" : "");
+      btn.textContent = t.label;
+      btn.addEventListener("click", () => {
+        manualTargetOverride = t.id;
+        switchToTarget(t.id, true);
+      });
+      targetsBar.appendChild(btn);
+    });
+  }
+
+  function switchToTarget(targetId, forceLoadValue) {
+    const prevId = activeTargetId;
+    activeTargetId = targetId;
+    const t = currentTargetObj();
+    if (forceLoadValue || prevId !== targetId) {
+      if (t.kind !== "chat" || t.chatScreenOpen) {
+        textInput.value = t.value || "";
+      } else if (prevId !== "chat") {
+        textInput.value = "";
+      }
+      clearSuggestions();
+      tabCycleState = null;
+    }
+    renderTargetsBar();
+    updateInputStyling();
+    renderMainStage(null);
+  }
+
+  let cachedRecentMessages = [];
+
+  function renderMainStage(recentMessages) {
+    if (recentMessages !== null) {
+      cachedRecentMessages = recentMessages;
+    }
+    const t = currentTargetObj();
+
+    if (t.kind === "sign") {
+      const signTargets = targets.filter(x => x.kind === "sign");
+      const wrap = document.createElement("div");
+      wrap.className = "sign-board";
+      signTargets.forEach(st => {
+        const row = document.createElement("div");
+        row.dataset.noBlur = "1";
+        row.className = "sign-row" + (st.id === activeTargetId ? " active" : "");
+        row.textContent = (st.id === activeTargetId ? textInput.value : st.value) || " ";
+        row.addEventListener("click", () => {
+          manualTargetOverride = st.id;
+          switchToTarget(st.id, true);
+          textInput.focus();
+        });
+        wrap.appendChild(row);
+      });
+      mainStage.innerHTML = "";
+      mainStage.appendChild(wrap);
+      lastChatHash = "";
+      return;
+    }
+
+    if (t.kind === "waypoint_form") {
+      mainStage.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "preset-section-title";
+      title.textContent = "⚡ 一键常用路径点名称（点击直接填入）：";
+      const grid = document.createElement("div");
+      grid.className = "preset-grid";
+      WP_PRESETS.forEach(word => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.dataset.noBlur = "1";
+        chip.className = "mc-btn sm";
+        chip.textContent = word;
+        chip.addEventListener("click", () => {
+          textInput.value = word;
+          onLocalTextEdited();
+        });
+        grid.appendChild(chip);
+      });
+      mainStage.appendChild(title);
+      mainStage.appendChild(grid);
+      lastChatHash = "";
+      return;
+    }
+
+    // Chat messages + quick phrases
+    const hash = t.kind + ":" + JSON.stringify(cachedRecentMessages);
+    if (hash === lastChatHash) {
+      return;
+    }
+    lastChatHash = hash;
+    const wasNearBottom = mainStage.scrollHeight - mainStage.scrollTop - mainStage.clientHeight < 48;
+    mainStage.innerHTML = "";
+
+    if (!cachedRecentMessages || cachedRecentMessages.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "chat-empty";
+      empty.innerHTML = t.kind === "rei"
+        ? "在下方输入中文即可实时过滤游戏内 REI 物品列表"
+        : "暂无近期聊天记录<br>直接输入文字或用手机键盘麦克风语音输入即可发送";
+      mainStage.appendChild(empty);
+    } else {
+      cachedRecentMessages.forEach(spans => {
+        const line = document.createElement("div");
+        line.className = "chat-line";
+        spans.forEach(sp => {
+          const s = document.createElement("span");
+          s.textContent = sp.t;
+          if (sp.c) s.style.color = sp.c;
+          if (sp.b) s.style.fontWeight = "700";
+          line.appendChild(s);
+        });
+        mainStage.appendChild(line);
+      });
+    }
+
+    if (t.kind === "chat") {
+      const qWrap = document.createElement("div");
+      qWrap.style.marginTop = "auto";
+      qWrap.style.paddingTop = "6px";
+      qWrap.className = "preset-grid";
+      CHAT_QUICK.forEach(phrase => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.noBlur = "1";
+        b.className = "mc-btn sm";
+        b.style.opacity = "0.88";
+        b.textContent = phrase;
+        b.addEventListener("click", () => {
+          textInput.value = (textInput.value ? textInput.value + " " : "") + phrase;
+          onLocalTextEdited();
+          textInput.focus();
+        });
+        qWrap.appendChild(b);
+      });
+      mainStage.appendChild(qWrap);
+    }
+
+    if (wasNearBottom) {
+      mainStage.scrollTop = mainStage.scrollHeight;
+    }
+  }
+
+  async function pollState() {
+    if (!pin) {
+      pinOverlay.classList.add("visible");
+      return;
+    }
+    try {
+      const st = await apiFetch("/api/state");
+      connDot.classList.toggle("online", !!st.ok);
+      playerCoords = st.playerCoords || "";
+      coordsBadge.textContent = playerCoords ? ("XYZ: " + playerCoords) : (st.inWorld ? "" : "未进服");
+
+      targets = st.targets && st.targets.length ? st.targets : [{ id: "chat", kind: "chat", label: "公屏聊天 / 指令", value: "" }];
+      const rec = st.recommendedTarget || "chat";
+
+      // Auto-follow game screen switches!
+      if (rec !== lastRecommendedTarget) {
+        lastRecommendedTarget = rec;
+        manualTargetOverride = null;
+        switchToTarget(rec, true);
+      } else {
+        const desired = (manualTargetOverride && targets.some(t => t.id === manualTargetOverride))
+          ? manualTargetOverride
+          : rec;
+        if (desired !== activeTargetId) {
+          switchToTarget(desired, true);
+        } else {
+          // Adopt external game value only if user isn't actively typing on phone
+          const cur = currentTargetObj();
+          const idleMs = Date.now() - lastLocalEditAt;
+          if (!isComposing && idleMs > 1600 && (cur.kind !== "chat" || cur.chatScreenOpen)) {
+            if (typeof cur.value === "string" && cur.value !== textInput.value) {
+              textInput.value = cur.value;
+            }
+          }
+          renderTargetsBar();
+          updateInputStyling();
+        }
+      }
+      renderMainStage(st.recentMessages || []);
+    } catch (err) {
+      if (err.message !== "AUTH_REQUIRED") {
+        connDot.classList.remove("online");
+        modeTitle.textContent = "等待游戏连接...";
+      }
+    }
+  }
+
+  function clearSuggestions() {
+    suggestions = [];
+    selectedSugIdx = 0;
+    suggestPanel.classList.remove("visible");
+    usageBar.classList.remove("visible", "error");
+    suggestList.innerHTML = "";
+  }
+
+  function renderSuggestions(usage, usageError, items) {
+    suggestions = items || [];
+    if (selectedSugIdx >= suggestions.length) {
+      selectedSugIdx = 0;
+    }
+
+    const hasUsage = !!(usage && usage.length > 0);
+    const hasItems = suggestions.length > 0;
+    if (!hasUsage && !hasItems) {
+      clearSuggestions();
+      return;
+    }
+
+    suggestPanel.classList.add("visible");
+    if (hasUsage) {
+      usageBar.textContent = usage;
+      usageBar.classList.add("visible");
+      usageBar.classList.toggle("error", !!usageError);
+    } else {
+      usageBar.classList.remove("visible", "error");
+    }
+
+    suggestList.innerHTML = "";
+    suggestions.forEach((item, idx) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.dataset.noBlur = "1";
+      chip.className = "suggest-item" + (idx === selectedSugIdx ? " selected" : "");
+      chip.textContent = item.text;
+      if (item.tooltip) {
+        const tip = document.createElement("span");
+        tip.className = "suggest-tip";
+        tip.textContent = "(" + item.tooltip + ")";
+        chip.appendChild(tip);
+      }
+      chip.addEventListener("click", () => {
+        applySuggestionItem(item, true);
+      });
+      suggestList.appendChild(chip);
+    });
+
+    const activeEl = suggestList.children[selectedSugIdx];
+    if (activeEl) {
+      activeEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }
+
+  function shouldAppendSmartSpace(sugText) {
+    if (!sugText) return false;
+    const last = sugText.charAt(sugText.length - 1);
+    return ![" ", ":", "[", "{", "=", "/", "@", "~", "^"].includes(last);
+  }
+
+  function applySuggestionItem(item, appendSpaceAndAdvance) {
+    const orig = tabCycleState ? tabCycleState.baseText : textInput.value;
+    const s = Math.max(0, Math.min(item.start, orig.length));
+    const e = Math.max(s, Math.min(item.end, orig.length));
+    const before = orig.slice(0, s);
+    const after = orig.slice(e);
+
+    let nextText;
+    let nextCursor;
+    if (appendSpaceAndAdvance && shouldAppendSmartSpace(item.text)) {
+      if (after.startsWith(" ")) {
+        nextText = before + item.text + after;
+        nextCursor = s + item.text.length + 1;
+      } else {
+        nextText = before + item.text + " " + after;
+        nextCursor = s + item.text.length + 1;
+      }
+    } else {
+      nextText = before + item.text + after;
+      nextCursor = s + item.text.length;
+    }
+
+    textInput.value = nextText;
+    textInput.focus();
+    try { textInput.setSelectionRange(nextCursor, nextCursor); } catch (_) {}
+    lastLocalEditAt = Date.now();
+    updateInputStyling();
+    scheduleSync();
+
+    if (appendSpaceAndAdvance) {
+      tabCycleState = null;
+      requestCompletions(false);
+    }
+  }
+
+  async function requestCompletions(forceAllPlayers) {
+    const t = currentTargetObj();
+    if (t.kind !== "chat") {
+      clearSuggestions();
+      return;
+    }
+    const text = textInput.value;
+    const cursor = typeof textInput.selectionStart === "number" ? textInput.selectionStart : text.length;
+    if (!text && !forceAllPlayers) {
+      clearSuggestions();
+      return;
+    }
+    const seq = ++completeSeq;
+    try {
+      const res = await apiFetch("/api/complete", "POST", { text, cursor, forceAllPlayers: !!forceAllPlayers });
+      if (seq !== completeSeq) return;
+      selectedSugIdx = 0;
+      renderSuggestions(res.usage || "", !!res.usageError, res.items || []);
+      return res.items || [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function handleTabPress() {
+    if (currentTargetObj().kind !== "chat") return;
+
+    if (tabCycleState && tabCycleState.items.length > 0) {
+      tabCycleState.idx = (tabCycleState.idx + 1) % tabCycleState.items.length;
+      selectedSugIdx = tabCycleState.idx;
+      applySuggestionItem(tabCycleState.items[tabCycleState.idx], false);
+      // Update highlight in list without resetting tabCycleState
+      Array.from(suggestList.children).forEach((el, i) => {
+        el.classList.toggle("selected", i === selectedSugIdx);
+      });
+      const activeEl = suggestList.children[selectedSugIdx];
+      if (activeEl) activeEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+      return;
+    }
+
+    let items = suggestions;
+    const baseText = textInput.value;
+    if (!items || items.length === 0) {
+      items = await requestCompletions(true);
+    }
+    if (!items || items.length === 0) {
+      showToast("无匹配补全项");
+      return;
+    }
+    if (items.length === 1) {
+      // Single unambiguous match: complete + smart space + advance to next argument immediately!
+      applySuggestionItem(items[0], true);
+    } else {
+      tabCycleState = { baseText, items: items.slice(), idx: 0 };
+      selectedSugIdx = 0;
+      applySuggestionItem(items[0], false);
+    }
+  }
+
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    const t = currentTargetObj();
+    syncTimer = setTimeout(() => {
+      apiFetch("/api/sync", "POST", { target: t.id, text: textInput.value }).catch(() => {});
+    }, 35);
+    if (t.kind === "sign") {
+      renderMainStage(null);
+    }
+  }
+
+  function onLocalTextEdited() {
+    lastLocalEditAt = Date.now();
+    tabCycleState = null;
+    updateInputStyling();
+    scheduleSync();
+
+    clearTimeout(completeTimer);
+    if (currentTargetObj().kind === "chat") {
+      completeTimer = setTimeout(() => requestCompletions(false), 60);
+    } else {
+      clearSuggestions();
+    }
+  }
+
+  textInput.addEventListener("compositionstart", () => { isComposing = true; });
+  textInput.addEventListener("compositionend", () => {
+    isComposing = false;
+    onLocalTextEdited();
+  });
+  textInput.addEventListener("input", () => {
+    if (!isComposing) {
+      onLocalTextEdited();
+    }
+  });
+  textInput.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      handleTabPress();
+    }
+  });
+
+  btnTab.addEventListener("click", handleTabPress);
+
+  btnSlash.addEventListener("click", () => {
+    if (!textInput.value.startsWith("/")) {
+      textInput.value = "/" + textInput.value;
+    }
+    textInput.focus();
+    const len = textInput.value.length;
+    try { textInput.setSelectionRange(len, len); } catch (_) {}
+    onLocalTextEdited();
+  });
+
+  btnAt.addEventListener("click", async () => {
+    textInput.focus();
+    tabCycleState = null;
+    await requestCompletions(true);
+  });
+
+  btnCoords.addEventListener("click", () => {
+    if (!playerCoords) {
+      showToast("当前不在世界内");
+      return;
+    }
+    const cur = textInput.value;
+    const sep = (cur && !cur.endsWith(" ")) ? " " : "";
+    textInput.value = cur + sep + playerCoords;
+    textInput.focus();
+    onLocalTextEdited();
+  });
+
+  btnClear.addEventListener("click", () => {
+    textInput.value = "";
+    textInput.focus();
+    onLocalTextEdited();
+  });
+
+  async function doSubmit(action) {
+    const t = currentTargetObj();
+    const val = textInput.value;
+    if (t.kind === "chat" && !val.trim()) {
+      return;
+    }
+    try {
+      const res = await apiFetch("/api/submit", "POST", { target: t.id, text: val, action });
+      if (t.kind === "chat") {
+        textInput.value = "";
+        clearSuggestions();
+        tabCycleState = null;
+        updateInputStyling();
+        showToast(val.trim().startsWith("/") ? "已执行指令" : "已发送至公屏");
+      } else if (action === "next_line" && res.nextTarget) {
+        manualTargetOverride = res.nextTarget;
+        await pollState();
+        switchToTarget(res.nextTarget, true);
+      } else if (action === "save_waypoint") {
+        showToast("已保存路径点");
+      } else {
+        showToast("已同步至游戏");
+      }
+      setTimeout(pollState, 80);
+    } catch (_) {
+      showToast("发送失败，请检查连接");
+    }
+  }
+
+  document.getElementById("inputForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    doSubmit("submit");
+  });
+  btnSaveWp.addEventListener("click", () => doSubmit("save_waypoint"));
+  btnNextLine.addEventListener("click", () => doSubmit("next_line"));
+
+  setInterval(pollState, 650);
+  pollState();
+})();
+</script>
+</body>
+</html>

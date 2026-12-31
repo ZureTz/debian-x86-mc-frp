@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "diagonal_windows_continuity_compat",
+  "version": "1.0.0",
+  "name": "Diagonal Windows Continuity Compat",
+  "description": "Reports vanilla glass pane appearance and cross-variant culling for Diagonal Windows panes so Continuity connected textures and PBR packs work seamlessly.",
+  "authors": [
+    "zuretz"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [
+    "diagonal_windows_continuity_compat.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4-",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "diagonalwindows": "*",
+    "continuity": "*"
+  }
+}

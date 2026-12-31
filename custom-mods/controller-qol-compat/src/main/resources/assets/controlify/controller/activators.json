@@ -1,0 +1,18 @@
+{
+  "controller_qol_compat:hotbar_wheel": "span",
+  "controller_qol_compat:last_hotbar_slot": {
+    "type": "pulse",
+    "gesture": "tap"
+  },
+  "controller_qol_compat:toggle_sprint_mode": {
+    "type": "pulse",
+    "gesture": "tap"
+  },
+  "controller_qol_compat:map_pan_up": "continuous",
+  "controller_qol_compat:map_pan_down": "continuous",
+  "controller_qol_compat:map_pan_left": "continuous",
+  "controller_qol_compat:map_pan_right": "continuous",
+  "controller_qol_compat:map_zoom_in": "continuous",
+  "controller_qol_compat:map_zoom_out": "continuous",
+  "controller_qol_compat:screen_rs_action": "pulse"
+}

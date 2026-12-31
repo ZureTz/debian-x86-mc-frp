@@ -1,0 +1,22 @@
+{
+  "rules": [
+    {
+      "for": "controller_qol_compat:hotbar_wheel",
+      "where": "left",
+      "if": "controlify:verbosity_full",
+      "then": { "translate": "controller_qol_compat.guide.hotbar_wheel" }
+    },
+    {
+      "for": "controller_qol_compat:toggle_sprint_mode",
+      "where": "left",
+      "if": "controlify:verbosity_full",
+      "then": { "translate": "controller_qol_compat.guide.toggle_sprint_mode" }
+    },
+    {
+      "for": "controller_qol_compat:last_hotbar_slot",
+      "where": "right",
+      "if": "controlify:verbosity_full",
+      "then": { "translate": "controller_qol_compat.guide.last_hotbar_slot" }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "minecraft": "26.4.1",
   "fabric_loader": ">=0.20.1",
   "java_required": "25",
-  "note": "Client-side incremental mod list matching debian-x86 server update (25 feature mods incl. 1 local custom companion mod + 8 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
+  "note": "Client-side incremental & custom companion mod list matching debian-x86 server update and Beijing Survival 26.4.1 v1.5.0 client modpack (29 feature mods incl. 5 custom mods [1 dual-side + 4 client-only] + 8 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
   "libraries": [
     {
       "slug": "fabric-api",
@@ -297,6 +297,50 @@
       "local_path": "custom-mods/xaero-default-server-waypoint/build/xaero-default-server-waypoint-1.0.0.jar",
       "sha512": "4ee3e7c3c5f785f2bcf399444ce35d540ef3af4c4555e3115df8794672183dc1e87cb9191e8a7fc1403df54f149434ef23a3fc9df210fba8ea2830282b2d38cb",
       "note": "Build locally via ./custom-mods/xaero-default-server-waypoint/build.sh. Redirects Xaero's default B / New Waypoint UI straight to Server Waypoint's shared add screen."
+    },
+    {
+      "slug": "block-tool-tags-fix",
+      "title": "Block Tool Tags Fix (Custom Dual-Side Fix Mod)",
+      "side": "both_installed",
+      "source": "custom-mods/block-tool-tags-fix",
+      "version": "1.0.0",
+      "filename": "block-tool-tags-fix-1.0.0.jar",
+      "local_path": "custom-mods/block-tool-tags-fix/build/block-tool-tags-fix-1.0.0.jar",
+      "sha512": "7d110c2d926f78264869cdf292f4b798f3ee18bd5cabf27ef1fe3f104e61ee213069a62e1648d4e3d3c4195d8f0159b900b40c87ff9be2088ccb591832857f0c",
+      "note": "Dual-side (install on BOTH server and client). Build via ./custom-mods/block-tool-tags-fix/build.sh. Synchronizes and repairs missing mineable/tool block tags across Easy Anvils, Easy Magic, Visual Workbench, Diagonal Fences/Walls/Windows, Skniro's Furniture wood blocks, and Night Lights, and recovers from client REI background static tag reloads."
+    },
+    {
+      "slug": "diagonal-windows-continuity-compat",
+      "title": "Diagonal Windows Continuity Compat (Custom Client Mod)",
+      "side": "client_only",
+      "source": "custom-mods/diagonal-windows-continuity-compat",
+      "version": "1.0.0",
+      "filename": "diagonal-windows-continuity-compat-1.0.0.jar",
+      "local_path": "custom-mods/diagonal-windows-continuity-compat/build/diagonal-windows-continuity-compat-1.0.0.jar",
+      "sha512": "754e9e7a35001b0724de889cac788c24253d3dd8c3925d2f59b6ba22a911c68d68423e668a21152eb3c49bde867cbbdc35f736e928fceaf493e2440f7b452c3a",
+      "note": "Client-only (do NOT install on server). Build via ./custom-mods/diagonal-windows-continuity-compat/build.sh. Restores Continuity CTM connected glass and PBR textures on Diagonal Windows 45-degree glass panes."
+    },
+    {
+      "slug": "toms-storage-controlify-compat",
+      "title": "Tom's Storage Controlify Compat (Custom Client Mod)",
+      "side": "client_only",
+      "source": "custom-mods/toms-storage-controlify-compat",
+      "version": "1.0.0",
+      "filename": "toms-storage-controlify-compat-1.0.0.jar",
+      "local_path": "custom-mods/toms-storage-controlify-compat/build/toms-storage-controlify-compat-1.0.0.jar",
+      "sha512": "015ad675fe8d9a99e69f03b8ae1189562af6deb420872bc2b669d768692a511986b123569f9ccc62b1c74edcaeb4f60ab9d1437886ba39a4ff6ed95991cdc224",
+      "note": "Client-only (do NOT install on server). Adds full Controlify gamepad navigation and virtual keyboard support to Tom's Simple Storage terminals, crafting terminals, filing cabinets, and inventory configurators."
+    },
+    {
+      "slug": "controller-qol-compat",
+      "title": "Controller QoL Compat (Custom Client Mod)",
+      "side": "client_only",
+      "source": "custom-mods/controller-qol-compat",
+      "version": "1.4.0",
+      "filename": "controller-qol-compat-1.4.0.jar",
+      "local_path": "custom-mods/controller-qol-compat/build/controller-qol-compat-1.4.0.jar",
+      "sha512": "b28d930a06ac3cd84fe0823e255a70ee5507b4dc695b5834467d9f7c861a93a79f76fd948418a77799f50c2a40fda3aa27baf3e1966228ff9ac729e1bbf234d6",
+      "note": "Client-only (do NOT install on server). Console-grade Controlify QoL suite (LB 9-slot HUD radial wheel, B quick-swap, analog full-tilt sprint + L3 instant walk, LRU smart tool switching, Xaero/REI/ClientSort/Villager/Stonecutter/EasyMagic gamepad controls, and opt-in LAN Minecraft-style mobile web input with yellow Tab auto-complete)."
     }
   ]
 }

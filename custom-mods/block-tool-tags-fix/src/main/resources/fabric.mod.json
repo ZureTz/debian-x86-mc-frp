@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "block_tool_tags_fix",
+  "version": "1.0.0",
+  "name": "Block Tool Tags Fix",
+  "description": "Synchronizes and repairs missing mineable/tool block tags (both Holder.Reference and network-synced HolderSet.Named) for block-converting mods (Easy Anvils, Easy Magic, Visual Workbench, Diagonal Fences/Walls/Windows) and untagged modded furniture/light blocks on both server and client.",
+  "authors": [
+    "Beijing Survival Pack"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": [
+    "block_tool_tags_fix.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4-"
+  },
+  "suggests": {
+    "easyanvils": "*",
+    "easymagic": "*",
+    "visualworkbench": "*",
+    "diagonalfences": "*",
+    "diagonalwalls": "*",
+    "diagonalwindows": "*",
+    "skniro_furniture": "*",
+    "nightlights": "*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "package": "com.zuretz.diagonalwindowscontinuity.mixin",
+  "plugin": "com.zuretz.diagonalwindowscontinuity.DiagonalContinuityMixinPlugin",
+  "client": [
+    "DiagonalGlassPaneBlockMixin",
+    "IronBarsBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

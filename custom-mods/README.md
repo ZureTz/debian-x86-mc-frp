@@ -1,0 +1,18 @@
+# 自研伴侣与兼容修复 Mod 目录（`custom-mods/`）
+
+本目录集中存放针对 **Minecraft Java Edition 26.4.1（Fabric 0.20.1 / Java 25）** 联机服与客户端整合包编写的全部自研 Mod。
+
+> **重要部署原则（严格区分运行端）**：
+> - **服务端（`/home/mc/server/mods/`）** 只安装 **`纯服务端`** + **`双端通用`** 共 **2 个** 自研 Mod（`easyauth-trusted-subnets` 与 `block-tool-tags-fix`），由 `scripts/deploy-debian-x86.sh` 自动编译上传；**严禁**将纯客户端 Mod 放入服务端。
+> - **客户端整合包（`Beijing-Survival-26.4.1-v1.5.0.mrpack`）** 只安装 **`双端通用`** + **`纯客户端`** 共 **5 个** 自研 Mod；**不需要也不应**放入 `easyauth-trusted-subnets`。
+
+## 自研 Mod 总览与端侧对照表
+
+| 目录名称 | 版本 | `environment` | 服务端安装 | 客户端安装 | 零外部 JAR 直编 | 用途简述 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| [`easyauth-trusted-subnets`](easyauth-trusted-subnets/) | `1.0.0` | `"server"`（纯服务端） | **必装** | 不装 | 是（内置 Stubs） | Tailscale / 局域网直连自动免密登录，硬拒绝 `127.0.0.1` 保公网 FRP 强制认证 |
+| [`block-tool-tags-fix`](block-tool-tags-fix/) | `1.0.0` | `"*"`（**双端通用**） | **必装** | **必装** | 是（内置 Stubs） | 修复 Easy Anvils / Easy Magic(附魔台) / Visual Workbench / Diagonal 系列替换方块及 Skniro 木家具、Night Lights 灯具缺失工具标签导致挖不动、手挖直接消失无掉落及客户端 REI 后台清空标签的问题 |
+| [`xaero-default-server-waypoint`](xaero-default-server-waypoint/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | 是（内置 Stubs） | 按 `B` 或大地图新建标点时自动接管并跳转到 `Server Waypoint` 全服共享标点界面 |
+| [`diagonal-windows-continuity-compat`](diagonal-windows-continuity-compat/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | 是（内置 Stubs） | 修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及新旧玻璃板接缝剔除 |
+| [`toms-storage-controlify-compat`](toms-storage-controlify-compat/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | `--test-only` 直跑单测；打包需客户端库 | 为 `Tom's Simple Storage Mod` 存储/合成终端、档案柜、配置器提供完整 `Controlify` 手柄操控 |
+| [`controller-qol-compat`](controller-qol-compat/) | `1.4.0` | `"client"`（纯客户端） | 不装 | **必装** | `--test-only` 直跑单测；打包需客户端库 | 主机级手柄与生存 QoL 合集：长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、LRU 智能切工具、工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 地图全手柄直操与图标提示、可选局域网手机 MC 风格网页打字（支持黄字/Tab 自动补全，默认关闭） |

@@ -1,0 +1,16 @@
+{
+  "defaults": {
+    "controlify:prev_slot": [],
+    "controlify:toggle_sprint": [],
+    "controller_qol_compat:hotbar_wheel": ["controlify:button/left_shoulder"],
+    "controller_qol_compat:last_hotbar_slot": ["controlify:button/east"],
+    "controller_qol_compat:toggle_sprint_mode": ["controlify:button/left_stick"],
+    "controller_qol_compat:map_pan_up": ["controlify:axis/right_stick_up"],
+    "controller_qol_compat:map_pan_down": ["controlify:axis/right_stick_down"],
+    "controller_qol_compat:map_pan_left": ["controlify:axis/right_stick_left"],
+    "controller_qol_compat:map_pan_right": ["controlify:axis/right_stick_right"],
+    "controller_qol_compat:map_zoom_in": ["controlify:axis/right_trigger"],
+    "controller_qol_compat:map_zoom_out": ["controlify:axis/left_trigger"],
+    "controller_qol_compat:screen_rs_action": ["controlify:button/right_stick"]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "toms_storage_controlify_compat",
+  "version": "1.0.0",
+  "name": "Tom's Storage Controlify Compat",
+  "description": "Adds Controlify controller support (storage slot interaction, virtual cursor snapping, page scrolling, search popup, recipe book, and configurator filter navigation) to Tom's Simple Storage Mod.",
+  "authors": [
+    "zuretz"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "controlify": [
+      "com.zuretz.tomsstoragecontrolify.TomsStorageControlifyEntrypoint"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": ">=26.4 <26.5"
+  },
+  "suggests": {
+    "controlify": ">=4.0.0",
+    "toms_storage": "*"
+  }
+}

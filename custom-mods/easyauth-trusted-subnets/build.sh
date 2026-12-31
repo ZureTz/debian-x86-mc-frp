@@ -51,4 +51,8 @@ find "${SCRIPT_DIR}/src/test/java" -name '*.java' -print0 \
 "${JAR_BIN}" --create --file "${JAR_PATH}" -C "${MAIN_CLASSES}" .
 echo "Built: ${JAR_PATH}"
 ls -lh "${JAR_PATH}"
-shasum -a 512 "${JAR_PATH}"
+if command -v sha512sum >/dev/null 2>&1; then
+  sha512sum "${JAR_PATH}"
+else
+  shasum -a 512 "${JAR_PATH}"
+fi

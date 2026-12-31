@@ -424,6 +424,15 @@
       "filename": "mapsyncer-1.0.6-fabric-26.4.jar",
       "size_bytes": 646064,
       "sha512": "814131498634461db506cd444dae100727a3e6377dee8b0f4e7f7d1a2e41b5594f78bc541d084040786ffad4ba9b648adf34a357c638c3a00609bc0dd569f5bd"
+    },
+    {
+      "slug": "block-tool-tags-fix",
+      "category": "qol",
+      "side": "both",
+      "source": "custom-mods/block-tool-tags-fix",
+      "filename": "block-tool-tags-fix-1.0.0.jar",
+      "size_bytes": 15242,
+      "sha512": "7d110c2d926f78264869cdf292f4b798f3ee18bd5cabf27ef1fe3f104e61ee213069a62e1648d4e3d3c4195d8f0159b900b40c87ff9be2088ccb591832857f0c"
     }
   ]
 }

@@ -22,8 +22,8 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=5000M`、`MemoryMax=5400M`、`Nice=5`（支持最高 20 人同时在线并留足 Java 25 堆外内存余量），保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **Vanilla+ 优化、远景 LOD、地图/标点全服同步、武器/附魔 QoL 与家具/建筑/仓库扩展（60 个服务端 JAR）**：
-   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，并新增 24 个功能 Mod + 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库，以及 **Server Waypoint** 全服标点自动同步与 **MapSyncer** 全服大地图迷雾增量同步）。
+3. **Vanilla+ 优化、远景 LOD、地图/标点全服同步、武器/附魔 QoL 与家具/建筑/仓库扩展（61 个服务端 JAR）**：
+   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，新增 24 个功能 Mod + 1 个自研双端方块工具标签修复 Mod（`block-tool-tags-fix`）+ 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库，以及 **Server Waypoint** 全服标点自动同步与 **MapSyncer** 全服大地图迷雾增量同步）。
    - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`、`server_waypoint:`、`mapsyncer:`）。
    - 完整服务端版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)，客户端增量同步清单见 [`docs/client-mods-manifest.json`](docs/client-mods-manifest.json)。
 4. **公网离线服安全加固与内网/Tailscale 免密登录**：
@@ -46,11 +46,16 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   ├── mods-manifest.json                # 60 个已装服务端 Mod 的版本与 SHA-512 清单
-│   └── client-mods-manifest.json         # 客户端同步增量 Mod 清单（含直链与 SHA-512）
-├── custom-mods/
-│   ├── easyauth-trusted-subnets/         # 自研纯服务端伴侣 Mod：Tailscale + 本地 LAN 网段自动免密登录
-│   └── xaero-default-server-waypoint/    # 自研纯客户端零 Mixin 伴侣 Mod：按 B / 地图默认新建标点自动转全服共享同步
+│   ├── mods-manifest.json                # 61 个已装服务端 Mod 的版本与 SHA-512 清单
+│   └── client-mods-manifest.json         # 客户端同步增量与自研 Mod 清单（含直链与 SHA-512）
+├── custom-mods/                          # 自研伴侣与兼容修复 Mod（详见 custom-mods/README.md）
+│   ├── README.md                         # 自研 Mod 总览与【纯服务端 / 双端通用 / 纯客户端】部署对照表
+│   ├── easyauth-trusted-subnets/         # [纯服务端] Tailscale + 本地 LAN 网段自动免密登录
+│   ├── block-tool-tags-fix/              # [双端通用] 修复替换方块(附魔台/铁砧/斜墙等)与模组家具/灯具缺失工具标签与掉落
+│   ├── xaero-default-server-waypoint/    # [纯客户端] 按 B / 地图默认新建标点自动转全服共享同步
+│   ├── diagonal-windows-continuity-compat/ # [纯客户端] 修复斜向玻璃板与 Continuity 连接材质 / PBR 贴图冲突
+│   ├── toms-storage-controlify-compat/   # [纯客户端] 为 Tom 简单存储终端提供完整 Controlify 手柄操控
+│   └── controller-qol-compat/            # [纯客户端] 主机级手柄交互合集 + LRU 智能切工具 + 可选局域网手机网页打字
 ├── debian-x86/
 │   ├── mc/
 │   │   ├── server.properties.example     # MC 服务端配置模板
@@ -121,7 +126,7 @@ flowchart LR
 
 ---
 
-## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 60 个 JAR）
+## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 61 个 JAR）
 
 | 分类 | Mod 名称 | 版本 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -154,8 +159,25 @@ flowchart LR
 | 武器/战斗 QoL | **Easy Anvils** / **Easy Magic** / **Better Tridents** / **Friendly Fire** / **Universal Enchants** / **YDM's Weapon Master** | `26.4.1`~`4.4.4` | 铁砧与附魔台 3D 留存/重摇/告别过于昂贵、三叉戟虚空归位与雨天穿刺、防误伤宠物、放宽附魔互斥、武器背负显示 |
 | 建筑与家具 | **Beautify: Refabricated** / **Skniro's Furniture** / **Night Lights** / **Visual Workbench** / **Sit Anywhere!** | `3.7.6` / `1.7.2` / `1.6.1` / `26.4.1` / `3.1.0` | 原版画风室内外装饰、全套实用木质家具、现代/中世纪壁灯挂灯、3D 工作台、任意坐下 |
 | 建筑与家具 | **Diagonal Fences / Walls / Windows** / **KleeSlabs** | `26.4.1` / `26.4.0.1` | 栅栏/石墙/玻璃板支持斜向连接；敲双层半砖只敲准星指向的一半 |
+| 方块标签修复 | **Block Tool Tags Fix**（自研双端） | `1.0.0` | 修复 Easy Anvils / Easy Magic（附魔台）/ Visual Workbench / Diagonal 系列替换方块及 Skniro 木家具、Night Lights 灯具缺失工具挖掘标签导致挖不动、手挖直接消失无掉落及客户端 REI 清空标签问题（源码见 `custom-mods/block-tool-tags-fix/`） |
 | 仓库收纳 | **Tom's Simple Storage Mod** | `26.4-2.13.1` | 原版风轻量大仓库终端，支持全仓搜索与直接合成 |
 | 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin / Balm / Collective / Cloth Config / Forge Config API Port / Puzzles Lib / Prickle | 见 manifest | 自动解析的必需前置库（10 个 JAR） |
+
+---
+
+## 自研伴侣与兼容修复 Mod（`custom-mods/`，严格区分运行端）
+
+完整编译说明与设计细节请参阅 [`custom-mods/README.md`](custom-mods/README.md)。部署时请严格按端侧区分：
+
+- **仅部署到服务端（1 个）**：
+  - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.0.0`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录，硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证。
+- **服务端 + 客户端双端均需安装（1 个）**：
+  - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
+- **仅打包进客户端整合包（4 个，服务端严禁安装）**：
+  - [`xaero-default-server-waypoint`](custom-mods/xaero-default-server-waypoint/) (`1.0.0`, `environment: "client"`)：按 `B` 或大地图默认新建标点时自动接管并跳转至全服共享标点新建界面。
+  - [`diagonal-windows-continuity-compat`](custom-mods/diagonal-windows-continuity-compat/) (`1.0.0`, `environment: "client"`)：修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及接缝剔除。
+  - [`toms-storage-controlify-compat`](custom-mods/toms-storage-controlify-compat/) (`1.0.0`, `environment: "client"`)：为 `Tom's Simple Storage Mod` 全系列终端界面提供 `Controlify` 手柄适配。
+  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.4.0`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图直操与图标提示）、LRU 智能切工具，以及默认关闭的可选局域网手机 MC 风格网页打字输入器（支持黄字/Tab 自动补全）。
 
 ---
 
