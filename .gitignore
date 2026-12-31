@@ -9,6 +9,7 @@ debian-beijing/frp/frps.toml
 
 # Minecraft runtime data & binaries
 world/
+!custom-mods/**/src/**/world/
 world_nether/
 world_the_end/
 logs/
