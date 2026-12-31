@@ -22,19 +22,19 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=5000M`、`MemoryMax=5400M`、`Nice=5`（支持最高 20 人同时在线并留足 Java 25 堆外内存余量），保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **Vanilla+ 优化、远景 LOD、地图/标点全服同步、武器/附魔 QoL 与家具/建筑/仓库扩展（61 个服务端 JAR）**：
-   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，新增 24 个功能 Mod + 1 个自研双端方块工具标签修复 Mod（`block-tool-tags-fix`）+ 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库，以及 **Server Waypoint** 全服标点自动同步与 **MapSyncer** 全服大地图迷雾增量同步）。
-   - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`、`server_waypoint:`、`mapsyncer:`）。
+3. **Vanilla+ 优化、远景 LOD、地图/标点/投影全服同步、生电工具与家具/仓库扩展（64 个服务端 JAR）**：
+   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，新增 24 个功能 Mod + 3 个生电服务端支持 Mod（**Servux**、**Carpet**、**Syncmatica**）+ 1 个自研双端方块工具标签修复 Mod（`block-tool-tags-fix`）+ 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库、**Server Waypoint** / **MapSyncer** 地图同步，以及 Litematica/MiniHUD/Tweakeroo/Carpet/Syncmatica 生电生态支持）。
+   - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`、`server_waypoint:`、`mapsyncer:`、`servux:`、`syncmatica:`、`carpet:`）。
    - 完整服务端版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)，客户端增量同步清单见 [`docs/client-mods-manifest.json`](docs/client-mods-manifest.json)。
 4. **公网离线服安全加固与内网/Tailscale 免密登录**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
    - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
-   - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载），直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的所有玩家始终强制密码验证。
+   - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（`1.1.0`，源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载），直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的所有玩家始终强制密码验证；同时针对精确类名 `carpet.patches.EntityPlayerMPFake` 在 `JOIN` 前置阶段预加载 LuckPerms 用户并确认跳过 EasyAuth，保证 Carpet 假人不被 LuckPerms/EasyAuth 拦截。
 5. **软硬件双层断电防护（USB UPS 动态等待优雅关机 + 30 分钟智能增量快照 + 启动前坏档自检）与每日热备份/凌晨预生成**：
    - **USB UPS 实时数据驱动优雅关服与关机（NUT `nutdrv_qx` + `mc-ups-guard.service`）**：针对 `0665:5161`（Voltronic-QS 协议）USB UPS，通过 NUT 仅绑定回环 `127.0.0.1:3493` / `::1:3493`（零端口暴露，可供同机 Home Assistant 读取）；市电中断（`OB`）10 秒消抖后立即先行执行 RCON `save-all flush` 并通知在线玩家，随后根据实时 `ups.load`、`battery.charge`、`battery.voltage`、`battery.runtime` 动态计算等待时长（`45s ~ 480s`，N100 日常 `~13%` 负载满电等待 8 分钟，高负载自动缩短），中途来电（`OL`）自动取消倒计时；若超时仍未来电或触及任一实时安全底线（电压 `<= 11.40V`、电量 `<= 35%`、预估剩余续航 `<= 180s` 或硬件 `LB` 低电告警），先完整优雅停止 `mc-server.service`（`save-all flush` + `stop` + `sync`），再通过 `upsmon -c fsd` 执行系统关机与 UPS `shutdown.return`（来电自动恢复供电唤醒，设 `POWEROFF_WAIT=90s` 防关机临界来电卡死）。
    - **30 分钟硬链接增量快照（`mc-snapshot.timer`，每小时 `:15` / `:45` 错峰运行）**：仅在有玩家在线或自上次快照后发生玩家活动时触发（无人时不空写 SSD）；执行 RCON `save-off` → `save-all flush` → 对未变动区块硬链接复用、仅复制变动文件、对 SQLite 使用热备份 API → `save-on`，秒级完成并滚动保留最近 **48 份**，配合 `mc-snapshot list / now / restore` 一键回滚。
    - **启动前坏档自检（`mc-preflight.py`）与停服刷盘加固**：`mc-server.service` 启动前自动校验 `world/level.dat`（gzip + NBT 完整性）及 `EasyAuth/easyauth.db` / `world/ledger.sqlite`（SQLite `quick_check`）；若断电写坏 `level.dat` 则留存坏文件并自动从完好的 `level.dat_old` 或最新快照恢复，无有效备选时主动阻断启动避免生成空存档覆写世界。`stop.sh` 升级为 `save-all flush` + `stop` + 最多等待 75 秒 + `sync` 刷盘（`TimeoutStopSec=90`）。
-   - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/`（自动排除可再生的 `DistantHorizons.sqlite*` 与 `*.sqlite-wal/-shm`）→ `save-on`，自动保留最近 7 天归档。
+   - `mc-backup.timer` 每日 `04:30` 通过 RCON 执行 `save-off` → `save-all flush` → 打包压缩 `world/`、`whitelist.json`、`ops.json`、`server.properties`、`config/`、`EasyAuth/`、`mods/luckperms/`、`syncmatics/`（自动排除可再生的 `DistantHorizons.sqlite*` 与 `*.sqlite-wal/-shm`）→ `save-on`，自动保留最近 7 天归档；30 分钟增量快照 `mc-snapshot.py` 同样纳入 `syncmatics/` 持久化保护。
    - `mc-pregen.timer` 每日 `05:00` 错峰启动（`Persistent=false` 防白天重启误触），自动解析所有玩家 NBT 坐标与床位/重生点（`Pos` + `respawn`），仅针对玩家探索到未覆盖边缘的新区域运行 Chunky 预生成（主世界 `2000` 格、下界 `1000` 格、末地 `1500` 格），原地不动则自动跳过；具备玩家上线即中止、90 分钟限时与 30 GiB 磁盘下限保护。
 
 ---
@@ -46,7 +46,7 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   ├── mods-manifest.json                # 61 个已装服务端 Mod 的版本与 SHA-512 清单
+│   ├── mods-manifest.json                # 64 个已装服务端 Mod 的版本与 SHA-512 清单
 │   └── client-mods-manifest.json         # 客户端同步增量与自研 Mod 清单（含直链与 SHA-512）
 ├── custom-mods/                          # 自研伴侣与兼容修复 Mod（详见 custom-mods/README.md）
 │   ├── README.md                         # 自研 Mod 总览与【纯服务端 / 双端通用 / 纯客户端】部署对照表
@@ -87,6 +87,8 @@ flowchart LR
 │   │   │   └── optimizations.yml         # ServerCore 异步区块加载与刻列表缓存优化
 │   │   ├── datapacks/
 │   │   │   └── beijing_qol_step_up/      # 纯服务端原生 Datapack：手柄/可选 1 格平滑上坡（/trigger stepup，潜行自动恢复 0.6）
+│   │   ├── carpet.conf                   # Carpet 规则预置（world/carpet.conf：全员 /player、漏斗计数器、离线 UUID 假人）
+│   │   ├── servux.json                   # Servux 权限配置（非 OP 开放结构框/轻松放置/种子史莱姆/容器预览，保护玩家背包隐私）
 │   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、每日 05:30 定时更新、进服自动同步、512 KB/s）
 │   ├── frp/
 │   │   └── frpc.toml.example             # FRP 客户端配置模板
@@ -126,7 +128,7 @@ flowchart LR
 
 ---
 
-## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 61 个 JAR）
+## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 64 个 JAR）
 
 | 分类 | Mod 名称 | 版本 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -141,7 +143,7 @@ flowchart LR
 | 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果） |
 | 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突；客户端可配自研 `xaero-default-server-waypoint` 实现按 `B`/地图默认新建标点即全服同步）；全服已探索大地图区域每日 `05:30` 单线程定时增量更新 + 进服自动同步（在线零周期弹窗打扰，512 KB/s 限速防晚高峰抢带宽） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
-| 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.0.0` | 公网 FRP 离线服强制密码登录（`/register`、`/login`）；直连 Tailscale（`100.64.0.0/10`、`fd7a:115c:a1e0::/48`）与局域网（`192.168.32.0/24`）自动免密登录，硬拒绝回环 `127.0.0.1` |
+| 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.1.0` | 公网 FRP 离线服强制密码登录（`/register`、`/login`）；直连 Tailscale（`100.64.0.0/10`、`fd7a:115c:a1e0::/48`）与局域网（`192.168.32.0/24`）自动免密登录，硬拒绝回环 `127.0.0.1`；并为 Carpet 假人预加载 LuckPerms 权限防踢出 |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
 | 皮肤管理 | **SkinRestorer** | `2.11.1+26.4-fabric` | 纯服务端换肤（优先拉取正版皮肤与披风，非正版回退经典 Steve，支持 `/skin set web` 自定义 PNG 与 `/skin set mojang`） |
 | 安全审计 | **Ledger** | `1.3.26` | 方块/容器操作记录与回滚 |
@@ -161,6 +163,9 @@ flowchart LR
 | 建筑与家具 | **Diagonal Fences / Walls / Windows** / **KleeSlabs** | `26.4.1` / `26.4.0.1` | 栅栏/石墙/玻璃板支持斜向连接；敲双层半砖只敲准星指向的一半 |
 | 方块标签修复 | **Block Tool Tags Fix**（自研双端） | `1.0.0` | 修复 Easy Anvils / Easy Magic（附魔台）/ Visual Workbench / Diagonal 系列替换方块及 Skniro 木家具、Night Lights 灯具缺失工具挖掘标签导致挖不动、手挖直接消失无掉落及客户端 REI 清空标签问题（源码见 `custom-mods/block-tool-tags-fix/`） |
 | 仓库收纳 | **Tom's Simple Storage Mod** | `26.4-2.13.1` | 原版风轻量大仓库终端，支持全仓搜索与直接合成 |
+| 生电辅助 | **Servux** | `0.13.1` | 纯服务端协议支持：向 MiniHUD / Litematica 开放结构刷怪框、种子史莱姆区块（`share_seed=true`）、容器/实体 NBT 预览（`nbt_query_override=true`、`level=0`）与服务端合法 Easy Place（`level=0`），同时保持玩家背包与末影箱隐私（`level=2`） |
+| 生电辅助 | **Carpet (`fabric-carpet`)** | `26.4.1+v261219` | 生电核心：全员可用 `/player` 挂机假人（兼容离线 UUID、白名单、EasyAuth 与 LuckPerms）、`/counter` 羊毛漏斗产率统计与 `/profile health` / `/profile entities` 只读卡顿分析（注：服务端同时装有 `Alternate Current` 与 `ServerCore`，常规生电机器完全兼容，极端依赖原版红石粉微更新顺序的机器注意即可） |
+| 生电辅助 | **Syncmatica** | `0.3.21` | 双端可选（老客户端仍可正常进服）：全服在线共享 Litematica 投影文件与摆放坐标，存储目录 `syncmatics/` 已纳入每日备份与 30 分钟增量快照 |
 | 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin / Balm / Collective / Cloth Config / Forge Config API Port / Puzzles Lib / Prickle | 见 manifest | 自动解析的必需前置库（10 个 JAR） |
 
 ---
@@ -170,7 +175,7 @@ flowchart LR
 完整编译说明与设计细节请参阅 [`custom-mods/README.md`](custom-mods/README.md)。部署时请严格按端侧区分：
 
 - **仅部署到服务端（1 个）**：
-  - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.0.0`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录，硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证。
+  - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.1.0`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证），并在 `JOIN` 前置阶段为 Carpet 假人（`EntityPlayerMPFake`）预加载 LuckPerms 权限防踢出。
 - **服务端 + 客户端双端均需安装（1 个）**：
   - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
 - **仅打包进客户端整合包（4 个，服务端严禁安装）**：
@@ -222,9 +227,12 @@ mc-whitelist reset-pw Alice               # 重置玩家 EasyAuth 密码（允�
 # /skin set mojang <正版玩家名>           # 套用正版皮肤
 # /skin set collection steve              # 切回默认经典 Steve
 
-# 区块常驻加载与手柄平滑上坡（玩家在游戏内聊天框执行）
+# 区块常驻加载、手柄平滑上坡与生电命令（玩家在游戏内聊天框执行）
 # /trigger ecl                            # 打开可点击菜单：添加/移除当前区块强加载、开关常驻雷达提示
 # /trigger stepup                         # 自助开关 1 格平滑上坡（1.05 步高，潜行时自动回退原版 0.6 防误迈边沿）
+# /player <假人名> spawn / kill           # Carpet 召唤/收回挂机假人（支持 attack continuous / use 等动作）
+# /counter [颜色] [reset]                 # Carpet 羊毛漏斗产率计数器查询与重置
+# /profile health / /profile entities     # Carpet 只读 MSPT 与实体卡顿分析（26.4.1 已从 /tick 迁移至 /profile）
 
 # 闲时预生成区块（减少探索跑图时的 CPU 尖峰，支持 pause/continue/limit/trim）
 /home/mc/server/mc-cmd.sh "chunky quiet 60"

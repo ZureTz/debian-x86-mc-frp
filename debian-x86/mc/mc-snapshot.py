@@ -29,6 +29,7 @@ ITEMS = [
     "config",
     "EasyAuth",
     "mods/luckperms",
+    "syncmatics",
 ]
 
 EXCLUDED_NAMES = {
@@ -107,6 +108,7 @@ def detect_activity_since(since_ts: float) -> tuple[bool, str]:
         SERVER_DIR / "EasyAuth" / "easyauth.db",
         SERVER_DIR / "whitelist.json",
         SERVER_DIR / "ops.json",
+        SERVER_DIR / "syncmatics",
     ]
     newest_mtime = 0.0
     newest_path = ""

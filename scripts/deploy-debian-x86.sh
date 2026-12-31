@@ -41,8 +41,8 @@ ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY
 if [ -x "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh" ]; then
   echo "==> Step 2b: Building and uploading server-only custom mod easyauth-trusted-subnets..."
   "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh"
-  ssh "${SSH_HOST}" "sudo tee /home/mc/server/mods/easyauth-trusted-subnets-1.0.0.jar >/dev/null" \
-    < "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build/easyauth-trusted-subnets-1.0.0.jar"
+  ssh "${SSH_HOST}" "sudo rm -f /home/mc/server/mods/easyauth-trusted-subnets-*.jar && sudo tee /home/mc/server/mods/easyauth-trusted-subnets-1.1.0.jar >/dev/null" \
+    < "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build/easyauth-trusted-subnets-1.1.0.jar"
 fi
 
 if [ -x "${REPO_ROOT}/custom-mods/block-tool-tags-fix/build.sh" ]; then
@@ -85,6 +85,8 @@ ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/server_waypoint/config.json >
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/mapsyncer-server.properties >/dev/null" < "${REPO_ROOT}/debian-x86/mc/mapsyncer-server.properties"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/servercore/config.yml >/dev/null" < "${REPO_ROOT}/debian-x86/mc/servercore/config.yml"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/servercore/optimizations.yml >/dev/null" < "${REPO_ROOT}/debian-x86/mc/servercore/optimizations.yml"
+ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/servux.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/servux.json"
+ssh "${SSH_HOST}" "sudo mkdir -p /home/mc/server/world && sudo tee /home/mc/server/world/carpet.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/carpet.conf"
 
 if [ -d "${REPO_ROOT}/debian-x86/mc/datapacks" ]; then
   ssh "${SSH_HOST}" "sudo mkdir -p /home/mc/server/world/datapacks"

@@ -78,9 +78,9 @@
       "slug": "easyauth-trusted-subnets",
       "category": "security",
       "source": "custom-mods/easyauth-trusted-subnets",
-      "filename": "easyauth-trusted-subnets-1.0.0.jar",
-      "size_bytes": 9893,
-      "sha512": "7f8a00361c8fbeb0ff42151fe102fc93c9bc6fd6ba7d226a938eb8b0a1c30b73defc55ae00899b0163392d69ec6954ffa06915f47c0dead3ca2264f914b36ebd"
+      "filename": "easyauth-trusted-subnets-1.1.0.jar",
+      "size_bytes": 11220,
+      "sha512": "c7d7677f9becd8e8bc165a51e8d11a812a6c861eee49a4dbf0d5dbb37c5d8851ea7987f4ed126c85400b4750e032a83a57c53108ae17a75123c82885475d68eb"
     },
     {
       "slug": "ecl",
@@ -433,6 +433,30 @@
       "filename": "block-tool-tags-fix-1.0.0.jar",
       "size_bytes": 15242,
       "sha512": "7d110c2d926f78264869cdf292f4b798f3ee18bd5cabf27ef1fe3f104e61ee213069a62e1648d4e3d3c4195d8f0159b900b40c87ff9be2088ccb591832857f0c"
+    },
+    {
+      "slug": "servux",
+      "category": "technical",
+      "side": "server",
+      "filename": "servux-fabric-26.4.1-0.13.1.jar",
+      "size_bytes": 969840,
+      "sha512": "43f53ea8b8cc380a9ac7a76b8816bc9d6bd9d1e3ec9fc507337e64389e2424ac484953a138ce7ffdb60918d8b440c86230b46349ca9cb6bf358be8cba2aabc6d"
+    },
+    {
+      "slug": "carpet",
+      "category": "technical",
+      "side": "both",
+      "filename": "fabric-carpet-26.4.1+v261219.jar",
+      "size_bytes": 1723755,
+      "sha512": "0c57e34ba36c529a62d82d309c4446a4a425b8637a8788aba54623f42d20c0ba3d76beeeb23e27475bf9d6b4cca34e4b180875173b00052865693c22729f3b88"
+    },
+    {
+      "slug": "syncmatica",
+      "category": "technical",
+      "side": "both",
+      "filename": "syncmatica-fabric-26.4.1-0.3.21.jar",
+      "size_bytes": 671174,
+      "sha512": "2574724de1484bd0ccc71e187c90eaf43ec51c0a9a7a200bd357eeefbacb19002427d4a27a738d43ca36a5c551739825a1718babe856ecfb5f8a9c60c9d01972"
     }
   ]
 }

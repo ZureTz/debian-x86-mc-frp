@@ -66,6 +66,10 @@ TARGET_SLUGS = [
     "diagonal-windows",
     "kleeslabs",
     "toms-storage",
+    # Technical MC / Litematica / Carpet / Syncmatica
+    "servux",
+    "carpet",
+    "syncmatica",
 ]
 
 
