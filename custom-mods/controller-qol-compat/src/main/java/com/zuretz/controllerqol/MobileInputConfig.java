@@ -67,7 +67,7 @@ final class MobileInputConfig {
         }
 
         if (cfg.mobileWebInputEnabled && !isValidPin(cfg.mobileWebInputPin)) {
-            cfg.mobileWebInputPin = generatePin();
+            cfg.mobileWebInputPin = generateRandomPin();
             needsSave = true;
         }
 
@@ -79,7 +79,7 @@ final class MobileInputConfig {
 
     synchronized void ensurePinGenerated() {
         if (!isValidPin(mobileWebInputPin)) {
-            mobileWebInputPin = generatePin();
+            mobileWebInputPin = generateRandomPin();
             save();
         }
     }
@@ -108,7 +108,7 @@ final class MobileInputConfig {
     void setEnabled(boolean enabled) {
         this.mobileWebInputEnabled = enabled;
         if (enabled && !isValidPin(this.mobileWebInputPin)) {
-            this.mobileWebInputPin = generatePin();
+            this.mobileWebInputPin = generateRandomPin();
         }
     }
 
@@ -116,15 +116,29 @@ final class MobileInputConfig {
         return mobileWebInputPort;
     }
 
+    void setPort(int port) {
+        if (isValidPort(port)) {
+            this.mobileWebInputPort = port;
+        }
+    }
+
     String pin() {
         return mobileWebInputPin;
     }
 
-    private static boolean isValidPin(String pin) {
-        return pin != null && pin.length() >= 4 && pin.length() <= 16;
+    void setPin(String pin) {
+        this.mobileWebInputPin = pin != null ? pin.trim() : "";
     }
 
-    private static String generatePin() {
+    static boolean isValidPort(int port) {
+        return MobileInputLogic.isValidPort(port);
+    }
+
+    static boolean isValidPin(String pin) {
+        return MobileInputLogic.isValidPin(pin);
+    }
+
+    static String generateRandomPin() {
         int code = 1000 + RNG.nextInt(9000);
         return Integer.toString(code);
     }

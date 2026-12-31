@@ -4,6 +4,7 @@ import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -129,6 +130,35 @@ public final class MobileInputLogic {
         byte[] a = expectedPin.getBytes(StandardCharsets.UTF_8);
         byte[] b = providedPin.trim().getBytes(StandardCharsets.UTF_8);
         return MessageDigest.isEqual(a, b);
+    }
+
+    public static boolean isValidPort(int port) {
+        return port >= 1024 && port <= 65535;
+    }
+
+    public static boolean isValidPin(String pin) {
+        if (pin == null) {
+            return false;
+        }
+        String trimmed = pin.trim();
+        if (trimmed.length() < 4 || trimmed.length() > 16) {
+            return false;
+        }
+        for (int i = 0; i < trimmed.length(); i++) {
+            char c = trimmed.charAt(i);
+            if (c <= 0x20 || c >= 0x7F) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static String buildPairingUrl(String host, int port, String pin) {
+        String safeHost = (host != null && !host.isBlank()) ? host.trim() : "127.0.0.1";
+        String encodedPin = (pin != null && !pin.isEmpty())
+                ? URLEncoder.encode(pin.trim(), StandardCharsets.UTF_8)
+                : "";
+        return "http://" + safeHost + ":" + port + "/?k=" + encodedPin;
     }
 
     /**

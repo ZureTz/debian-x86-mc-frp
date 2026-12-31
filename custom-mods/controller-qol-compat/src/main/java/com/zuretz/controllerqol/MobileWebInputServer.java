@@ -25,6 +25,13 @@ final class MobileWebInputServer {
     private static HttpServer server;
     private static ExecutorService executor;
     private static byte[] cachedHtmlBytes;
+    private static String lastBindError;
+
+    record ConfigSnapshot(boolean enabled, boolean running, int port, String pin, String lastError) {
+    }
+
+    record ApplyResult(boolean ok, boolean running, int port, String pin, String errorMessage) {
+    }
 
     private MobileWebInputServer() {
     }
@@ -62,17 +69,75 @@ final class MobileWebInputServer {
         return config != null ? config.pin() : "";
     }
 
+    static synchronized ConfigSnapshot snapshot() {
+        if (config == null) {
+            config = MobileInputConfig.load();
+        }
+        int p = server != null ? server.getAddress().getPort() : config.port();
+        return new ConfigSnapshot(
+                config.isEnabled(),
+                server != null,
+                p,
+                config.pin() != null ? config.pin() : "",
+                lastBindError);
+    }
+
+    static synchronized ApplyResult applySettings(boolean enabled, int port, String rawPin) {
+        if (!MobileInputConfig.isValidPort(port)) {
+            return new ApplyResult(false, server != null, port(), pin(), "端口号需在 1024 ~ 65535 之间");
+        }
+        String trimmedPin = rawPin != null ? rawPin.trim() : "";
+        if (enabled) {
+            if (trimmedPin.isEmpty()) {
+                trimmedPin = MobileInputConfig.generateRandomPin();
+            } else if (!MobileInputConfig.isValidPin(trimmedPin)) {
+                return new ApplyResult(
+                        false, server != null, port(), pin(), "PIN 码需为 4 ~ 16 位数字/字母/符号（不含空格）");
+            }
+        } else if (!trimmedPin.isEmpty() && !MobileInputConfig.isValidPin(trimmedPin)) {
+            return new ApplyResult(
+                    false, server != null, port(), pin(), "PIN 码需为 4 ~ 16 位数字/字母/符号（不含空格）或留空");
+        }
+
+        if (config == null) {
+            config = MobileInputConfig.load();
+        }
+
+        if (!enabled) {
+            shutdown();
+            config.setEnabled(false);
+            config.setPort(port);
+            config.setPin(trimmedPin);
+            config.save();
+            lastBindError = null;
+            return new ApplyResult(true, false, port, trimmedPin, null);
+        }
+
+        boolean needRebind = (server != null && server.getAddress().getPort() != port);
+        if (needRebind) {
+            shutdown();
+        }
+        config.setPort(port);
+        config.setPin(trimmedPin);
+        config.setEnabled(true);
+        config.save();
+
+        if (server == null) {
+            startInternal();
+        }
+        if (server == null) {
+            String err = lastBindError != null ? lastBindError : ("端口 " + port + " 绑定失败");
+            return new ApplyResult(false, false, port, config.pin(), "端口 " + port + " 启动失败: " + err);
+        }
+        return new ApplyResult(true, true, server.getAddress().getPort(), config.pin(), null);
+    }
+
     static synchronized boolean enableAndStart() {
         if (config == null) {
             config = MobileInputConfig.load();
         }
-        config.setEnabled(true);
-        config.ensurePinGenerated();
-        config.save();
-        if (server == null) {
-            startInternal();
-        }
-        return server != null;
+        ApplyResult res = applySettings(true, config.port(), config.pin());
+        return res.running();
     }
 
     static synchronized void shutdown() {
@@ -91,7 +156,11 @@ final class MobileWebInputServer {
 
     static String buildPrimaryPairingUrl() {
         MobileInputLogic.DisplayAddresses addrs = MobileInputLogic.discoverDisplayAddresses();
-        return "http://" + addrs.primaryHost() + ":" + port() + "/?k=" + pin();
+        return buildPairingUrlForHost(addrs.primaryHost(), port(), pin());
+    }
+
+    static String buildPairingUrlForHost(String host, int port, String pin) {
+        return MobileInputLogic.buildPairingUrl(host, port, pin);
     }
 
     static String buildBannerText() {
@@ -116,9 +185,11 @@ final class MobileWebInputServer {
         int bindPort = config.port();
         try {
             startOnAddress(new InetSocketAddress(bindPort));
+            lastBindError = null;
             ControllerQolEntrypoint.LOGGER.info(
                     "Mobile Web Input started on private LAN/Tailscale port {} (PIN protected).", bindPort);
         } catch (IOException e) {
+            lastBindError = e.getMessage();
             ControllerQolEntrypoint.LOGGER.warn("Failed to bind Mobile Web Input on port {}", bindPort, e);
         }
     }

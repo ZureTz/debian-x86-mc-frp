@@ -336,11 +336,11 @@
       "title": "Controller QoL Compat (Custom Client Mod)",
       "side": "client_only",
       "source": "custom-mods/controller-qol-compat",
-      "version": "1.4.0",
-      "filename": "controller-qol-compat-1.4.0.jar",
-      "local_path": "custom-mods/controller-qol-compat/build/controller-qol-compat-1.4.0.jar",
-      "sha512": "b28d930a06ac3cd84fe0823e255a70ee5507b4dc695b5834467d9f7c861a93a79f76fd948418a77799f50c2a40fda3aa27baf3e1966228ff9ac729e1bbf234d6",
-      "note": "Client-only (do NOT install on server). Console-grade Controlify QoL suite (LB 9-slot HUD radial wheel, B quick-swap, analog full-tilt sprint + L3 instant walk, LRU smart tool switching, Xaero/REI/ClientSort/Villager/Stonecutter/EasyMagic gamepad controls, and opt-in LAN Minecraft-style mobile web input with yellow Tab auto-complete)."
+      "version": "1.5.0",
+      "filename": "controller-qol-compat-1.5.0.jar",
+      "local_path": "custom-mods/controller-qol-compat/build/controller-qol-compat-1.5.0.jar",
+      "sha512": "4f76242ce0b301f840ebd8dda64944a78db5b3e4acfe3a4c77aa86cbbaf7cb2cec71fcf2cc043c326bbad9f478d1cc219fe38a0afb6d866f1c24abc2bd41e4af",
+      "note": "Client-only (do NOT install on server). Console-grade Controlify QoL suite (LB 9-slot HUD radial wheel, B quick-swap, analog full-tilt sprint + L3 instant walk, LRU smart tool switching, Xaero/REI/ClientSort/Villager/Stonecutter/EasyMagic gamepad controls, and opt-in LAN Minecraft-style mobile web input with in-game Mod Menu settings, live QR code pairing, and yellow Tab auto-complete)."
     }
   ]
 }

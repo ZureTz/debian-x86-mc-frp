@@ -177,7 +177,7 @@ flowchart LR
   - [`xaero-default-server-waypoint`](custom-mods/xaero-default-server-waypoint/) (`1.0.0`, `environment: "client"`)：按 `B` 或大地图默认新建标点时自动接管并跳转至全服共享标点新建界面。
   - [`diagonal-windows-continuity-compat`](custom-mods/diagonal-windows-continuity-compat/) (`1.0.0`, `environment: "client"`)：修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及接缝剔除。
   - [`toms-storage-controlify-compat`](custom-mods/toms-storage-controlify-compat/) (`1.0.0`, `environment: "client"`)：为 `Tom's Simple Storage Mod` 全系列终端界面提供 `Controlify` 手柄适配。
-  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.4.0`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图直操与图标提示）、LRU 智能切工具，以及默认关闭的可选局域网手机 MC 风格网页打字输入器（支持黄字/Tab 自动补全）。
+  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.5.0`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图直操与图标提示）、LRU 智能切工具，以及默认关闭的可选局域网手机 MC 风格网页打字输入器（支持 Mod Menu 游戏内开关/端口/PIN 热设置、扫码直连二维码与黄字/Tab 自动补全）。
 
 ---
 

@@ -59,6 +59,8 @@ final class KeyboardScreenQolBehaviour implements ScreenBehaviour {
     private int pillY;
     private int pillW;
     private int pillH;
+    private int gearX;
+    private int gearW;
     private long copiedToastUntilNanos;
 
     KeyboardScreenQolBehaviour(ScreenContext<? extends Screen> context) {
@@ -136,6 +138,12 @@ final class KeyboardScreenQolBehaviour implements ScreenBehaviour {
             return;
         }
 
+        if (isGearHovered() && consumePulses(ControlifyActions.VMOUSE_LCLICK, controller)) {
+            openMobileConfigScreen();
+            context.playClickSound();
+            return;
+        }
+
         if (isBannerHovered() && consumePulses(ControlifyActions.VMOUSE_LCLICK, controller)) {
             onMobileBannerClicked();
             context.playClickSound();
@@ -153,6 +161,9 @@ final class KeyboardScreenQolBehaviour implements ScreenBehaviour {
     public void collectSnapPoints(Consumer<SnapPoint> consumer, Runnable next) {
         if (pillW > 0 && pillH > 0 && findVisibleKeyboard() != null) {
             consumer.accept(new SnapPoint(pillX + pillW / 2, pillY + pillH / 2, 10));
+            if (gearW > 0) {
+                consumer.accept(new SnapPoint(gearX + gearW / 2, pillY + pillH / 2, 10));
+            }
         }
         next.run();
     }
@@ -164,6 +175,7 @@ final class KeyboardScreenQolBehaviour implements ScreenBehaviour {
         if (MinecraftUtil.getScreen() != screen || findVisibleKeyboard() == null) {
             pillW = 0;
             pillH = 0;
+            gearW = 0;
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -189,6 +201,37 @@ final class KeyboardScreenQolBehaviour implements ScreenBehaviour {
         graphics.fill(pillX, pillY, pillX + pillW, pillY + pillH, bg);
         graphics.outline(pillX, pillY, pillW, pillH, border);
         graphics.text(mc.font, label, pillX + 5, pillY + 3, textColor, true);
+
+        String gearLabel = "⚙ 设置";
+        gearX = pillX + pillW + 4;
+        gearW = mc.font.width(gearLabel) + 10;
+        boolean gearHovered = context.isVirtualMouseEnabled() && isGearHovered();
+        int gearBg = gearHovered ? 0xE02C3E24 : 0xCC101016;
+        int gearBorder = gearHovered ? 0xFFFFFF55 : 0xFF777784;
+        int gearText = gearHovered ? 0xFFFFFF55 : 0xFFDDDDDD;
+        graphics.fill(gearX, pillY, gearX + gearW, pillY + pillH, gearBg);
+        graphics.outline(gearX, pillY, gearW, pillH, gearBorder);
+        graphics.text(mc.font, gearLabel, gearX + 5, pillY + 3, gearText, true);
+    }
+
+    private boolean isGearHovered() {
+        if (gearW <= 0 || pillH <= 0) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.mouseHandler == null || mc.getWindow() == null) {
+            return false;
+        }
+        double mx = mc.mouseHandler.getScaledXPos(mc.getWindow());
+        double my = mc.mouseHandler.getScaledYPos(mc.getWindow());
+        return mx >= gearX && mx < gearX + gearW && my >= pillY && my < pillY + pillH;
+    }
+
+    private void openMobileConfigScreen() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.gui != null) {
+            mc.gui.setScreen(new ControllerQolConfigScreen(screen));
+        }
     }
 
     private boolean isBannerHovered() {

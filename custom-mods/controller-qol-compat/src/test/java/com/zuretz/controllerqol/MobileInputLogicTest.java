@@ -7,6 +7,7 @@ public final class MobileInputLogicTest {
     public static void main(String[] args) throws Exception {
         testPrivateSubnetAllowlist();
         testConstantTimePinCheck();
+        testPortPinValidationAndPairingUrl();
         testChatWordBoundaries();
         testMinecraftSubstringAndSorting();
         testApplySuggestionSmartSpacing();
@@ -67,6 +68,27 @@ public final class MobileInputLogicTest {
         assertTrue(!MobileInputLogic.constantTimePinEquals("4829", ""), "Empty provided PIN rejected");
         assertTrue(!MobileInputLogic.constantTimePinEquals("", ""), "Empty expected PIN rejected");
         assertTrue(!MobileInputLogic.constantTimePinEquals(null, "1234"), "Null expected PIN rejected");
+    }
+
+    private static void testPortPinValidationAndPairingUrl() {
+        assertTrue(!MobileInputLogic.isValidPort(80), "Privileged port <1024 rejected");
+        assertTrue(!MobileInputLogic.isValidPort(1023), "1023 rejected");
+        assertTrue(MobileInputLogic.isValidPort(1024), "1024 accepted");
+        assertTrue(MobileInputLogic.isValidPort(25580), "Default 25580 accepted");
+        assertTrue(MobileInputLogic.isValidPort(65535), "65535 accepted");
+        assertTrue(!MobileInputLogic.isValidPort(65536), "65536 rejected");
+
+        assertTrue(!MobileInputLogic.isValidPin(null), "Null PIN rejected");
+        assertTrue(!MobileInputLogic.isValidPin("123"), "<4 chars rejected");
+        assertTrue(MobileInputLogic.isValidPin("9514"), "4-digit PIN accepted");
+        assertTrue(MobileInputLogic.isValidPin("MyPin_2026!"), "Printable ASCII PIN accepted");
+        assertTrue(!MobileInputLogic.isValidPin("bad pin"), "Whitespace in PIN rejected");
+        assertTrue(!MobileInputLogic.isValidPin("12345678901234567"), ">16 chars rejected");
+
+        assertEquals(
+                "http://192.168.1.20:25580/?k=A%2BB%261",
+                MobileInputLogic.buildPairingUrl("192.168.1.20", 25580, "A+B&1"),
+                "URL-encoded special characters in PIN");
     }
 
     private static void testChatWordBoundaries() {
