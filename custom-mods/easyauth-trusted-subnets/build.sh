@@ -6,7 +6,7 @@ OUT_DIR="${SCRIPT_DIR}/build"
 STUB_CLASSES="${OUT_DIR}/stubs"
 MAIN_CLASSES="${OUT_DIR}/classes"
 TEST_CLASSES="${OUT_DIR}/test-classes"
-JAR_PATH="${OUT_DIR}/easyauth-trusted-subnets-1.0.0.jar"
+JAR_PATH="${OUT_DIR}/easyauth-trusted-subnets-1.1.0.jar"
 
 JAVAC_BIN="${JAVAC_BIN:-}"
 JAVA_BIN="${JAVA_BIN:-}"
@@ -45,7 +45,7 @@ cp -R "${SCRIPT_DIR}/src/main/resources/." "${MAIN_CLASSES}/"
 # 4. Run pure-Java unit tests
 find "${SCRIPT_DIR}/src/test/java" -name '*.java' -print0 \
   | xargs -0 "${JAVAC_BIN}" --release 21 -cp "${MAIN_CLASSES}:${STUB_CLASSES}" -d "${TEST_CLASSES}"
-"${JAVA_BIN}" -cp "${TEST_CLASSES}:${MAIN_CLASSES}" net.zuretz.easyauthtrusted.CidrMatcherTest
+"${JAVA_BIN}" -cp "${TEST_CLASSES}:${MAIN_CLASSES}:${STUB_CLASSES}" net.zuretz.easyauthtrusted.CidrMatcherTest
 
 # 5. Package deterministic mod JAR (only mod classes + fabric.mod.json, NO stubs!)
 "${JAR_BIN}" --create --file "${JAR_PATH}" -C "${MAIN_CLASSES}" .

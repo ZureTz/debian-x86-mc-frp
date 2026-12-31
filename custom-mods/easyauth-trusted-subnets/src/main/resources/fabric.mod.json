@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "easyauth-trusted-subnets",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "EasyAuth Trusted Subnets",
-  "description": "Auto-authenticates EasyAuth players connecting from configured trusted LAN/Tailscale CIDR subnets while strictly rejecting loopback/FRP.",
+  "description": "Auto-authenticates EasyAuth players from trusted LAN/Tailscale CIDR subnets (strictly rejecting loopback/FRP) and preloads LuckPerms/EasyAuth compatibility for Carpet fake players.",
   "authors": ["ZureTz"],
   "license": "MIT",
   "environment": "server",

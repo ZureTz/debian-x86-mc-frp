@@ -69,6 +69,14 @@ public final class CidrMatcherTest {
         CidrMatcher wide = CidrMatcher.parse(List.of("192.168.0.0/16"), null);
         assertFalse(wide.matchesIp("127.0.0.1"), "Loopback rejected always");
 
+        // Exact Carpet fake player class matching only (never matches vanilla ServerPlayer)
+        assertTrue(EasyAuthTrustedSubnetsMod.isCarpetFakePlayerClassName("carpet.patches.EntityPlayerMPFake"),
+                "Exact Carpet EntityPlayerMPFake class must match");
+        assertFalse(EasyAuthTrustedSubnetsMod.isCarpetFakePlayerClassName("net.minecraft.server.level.ServerPlayer"),
+                "Real ServerPlayer must never match fake player check");
+        assertFalse(EasyAuthTrustedSubnetsMod.isCarpetFakePlayerClassName(null),
+                "Null class name must not match");
+
         System.out.println("ALL CidrMatcherTest ASSERTIONS PASSED!");
     }
 }

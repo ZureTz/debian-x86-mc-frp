@@ -10,7 +10,7 @@
 
 | 目录名称 | 版本 | `environment` | 服务端安装 | 客户端安装 | 零外部 JAR 直编 | 用途简述 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| [`easyauth-trusted-subnets`](easyauth-trusted-subnets/) | `1.0.0` | `"server"`（纯服务端） | **必装** | 不装 | 是（内置 Stubs） | Tailscale / 局域网直连自动免密登录，硬拒绝 `127.0.0.1` 保公网 FRP 强制认证 |
+| [`easyauth-trusted-subnets`](easyauth-trusted-subnets/) | `1.1.0` | `"server"`（纯服务端） | **必装** | 不装 | 是（内置 Stubs） | Tailscale / 局域网直连自动免密登录（硬拒绝 `127.0.0.1` 保公网 FRP 强制认证），并在 LuckPerms 登录钩子前为 Carpet 假人（`EntityPlayerMPFake`）预加载权限数据防踢出 |
 | [`block-tool-tags-fix`](block-tool-tags-fix/) | `1.0.0` | `"*"`（**双端通用**） | **必装** | **必装** | 是（内置 Stubs） | 修复 Easy Anvils / Easy Magic(附魔台) / Visual Workbench / Diagonal 系列替换方块及 Skniro 木家具、Night Lights 灯具缺失工具标签导致挖不动、手挖直接消失无掉落及客户端 REI 后台清空标签的问题 |
 | [`xaero-default-server-waypoint`](xaero-default-server-waypoint/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | 是（内置 Stubs） | 按 `B` 或大地图新建标点时自动接管并跳转到 `Server Waypoint` 全服共享标点界面 |
 | [`diagonal-windows-continuity-compat`](diagonal-windows-continuity-compat/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | 是（内置 Stubs） | 修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及新旧玻璃板接缝剔除 |
