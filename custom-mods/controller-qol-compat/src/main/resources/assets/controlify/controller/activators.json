@@ -14,5 +14,13 @@
   "controller_qol_compat:map_pan_right": "continuous",
   "controller_qol_compat:map_zoom_in": "continuous",
   "controller_qol_compat:map_zoom_out": "continuous",
-  "controller_qol_compat:screen_rs_action": "pulse"
+  "controller_qol_compat:screen_rs_action": "pulse",
+  "controller_qol_compat:tech_quick_menu": "pulse",
+  "controller_qol_compat:litematica_main_menu": "pulse",
+  "controller_qol_compat:syncmatica_shared_list": "pulse",
+  "controller_qol_compat:litematica_toggle_render": "pulse",
+  "controller_qol_compat:litematica_toggle_easy_place": "pulse",
+  "controller_qol_compat:litematica_layer_up": "pulse",
+  "controller_qol_compat:litematica_layer_down": "pulse",
+  "controller_qol_compat:minihud_toggle": "pulse"
 }

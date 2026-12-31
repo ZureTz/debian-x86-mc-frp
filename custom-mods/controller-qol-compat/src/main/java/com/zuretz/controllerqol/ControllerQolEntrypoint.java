@@ -23,11 +23,13 @@ public final class ControllerQolEntrypoint implements ControlifyEntrypoint {
         boolean hasRei = loader.isModLoaded("roughlyenoughitems");
         boolean hasClientSort = loader.isModLoaded("clientsort");
         boolean hasTomsStorage = loader.isModLoaded("toms_storage");
+        boolean hasMalilib = loader.isModLoaded("malilib");
 
         ScreenopEvents.REGISTER_SCREEN_BEHAVIOURS.subscribe(registry -> {
             KeyboardScreenQolRegistrar.register(registry);
             VanillaWorkstationRegistrar.register(registry, hasRei);
             ContainerQolRegistrar.register(registry, hasClientSort, hasRei, hasTomsStorage);
+            registry.<TechQuickMenuScreen>register(TechQuickMenuScreen.class, 20, TechQuickMenuBehaviour::new);
             if (hasWorldMap) {
                 XaeroWorldMapRegistrar.register(registry);
             }
@@ -40,10 +42,13 @@ public final class ControllerQolEntrypoint implements ControlifyEntrypoint {
             if (hasRei) {
                 ReiDisplayRegistrar.register(registry);
             }
+            if (hasMalilib) {
+                MalilibScreenRegistrar.register(registry);
+            }
         });
 
         LOGGER.info(
-                "Registered Controlify QoL screen behaviours (worldMap={}, minimap={}, serverWaypoint={}, rei={}, clientSort={}).",
-                hasWorldMap, hasMinimap, hasServerWaypoint, hasRei, hasClientSort);
+                "Registered Controlify QoL screen behaviours (worldMap={}, minimap={}, serverWaypoint={}, rei={}, clientSort={}, malilib={}).",
+                hasWorldMap, hasMinimap, hasServerWaypoint, hasRei, hasClientSort, hasMalilib);
     }
 }

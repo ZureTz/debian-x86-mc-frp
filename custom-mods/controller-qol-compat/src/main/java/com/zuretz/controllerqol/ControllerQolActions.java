@@ -30,6 +30,23 @@ final class ControllerQolActions {
     static final Identifier SCREEN_RS_ACTION_ID =
             Identifier.fromNamespaceAndPath("controller_qol_compat", "screen_rs_action");
 
+    static final Identifier TECH_QUICK_MENU_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "tech_quick_menu");
+    static final Identifier LITEMATICA_MAIN_MENU_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "litematica_main_menu");
+    static final Identifier SYNCMATICA_SHARED_LIST_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "syncmatica_shared_list");
+    static final Identifier LITEMATICA_TOGGLE_RENDER_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "litematica_toggle_render");
+    static final Identifier LITEMATICA_TOGGLE_EASY_PLACE_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "litematica_toggle_easy_place");
+    static final Identifier LITEMATICA_LAYER_UP_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "litematica_layer_up");
+    static final Identifier LITEMATICA_LAYER_DOWN_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "litematica_layer_down");
+    static final Identifier MINIHUD_TOGGLE_ID =
+            Identifier.fromNamespaceAndPath("controller_qol_compat", "minihud_toggle");
+
     static volatile ActionAccessor HOTBAR_WHEEL;
     static volatile ActionAccessor LAST_HOTBAR_SLOT;
     static volatile ActionAccessor TOGGLE_SPRINT_MODE;
@@ -42,12 +59,22 @@ final class ControllerQolActions {
     static volatile ActionAccessor MAP_ZOOM_OUT;
     static volatile ActionAccessor SCREEN_RS_ACTION;
 
+    static volatile ActionAccessor TECH_QUICK_MENU;
+    static volatile ActionAccessor LITEMATICA_MAIN_MENU;
+    static volatile ActionAccessor SYNCMATICA_SHARED_LIST;
+    static volatile ActionAccessor LITEMATICA_TOGGLE_RENDER;
+    static volatile ActionAccessor LITEMATICA_TOGGLE_EASY_PLACE;
+    static volatile ActionAccessor LITEMATICA_LAYER_UP;
+    static volatile ActionAccessor LITEMATICA_LAYER_DOWN;
+    static volatile ActionAccessor MINIHUD_TOGGLE;
+
     private ControllerQolActions() {
     }
 
     static void register() {
         Component hotbarCategory = Component.translatable("controller_qol_compat.category.hotbar");
         Component guiCategory = Component.translatable("controller_qol_compat.category.gui");
+        Component techCategory = Component.translatable("controller_qol_compat.category.tech");
 
         ActionEvents.REGISTER_ACTIONS.subscribe(registry -> {
             HOTBAR_WHEEL = registry.register(ActionSpec.builder()
@@ -129,6 +156,78 @@ final class ControllerQolActions {
                     .category(guiCategory)
                     .layer(BuiltinActionLayers.ANY_SCREEN)
                     .build());
+
+            if (TechModBridge.hasAnyTechMod()) {
+                TECH_QUICK_MENU = registry.register(ActionSpec.builder()
+                        .id(TECH_QUICK_MENU_ID)
+                        .name(Component.translatable("controller_qol_compat.action.tech_quick_menu"))
+                        .description(Component.translatable("controller_qol_compat.action.tech_quick_menu.desc"))
+                        .category(techCategory)
+                        .layer(BuiltinActionLayers.IN_GAME)
+                        .build());
+
+                if (TechModBridge.hasLitematica()) {
+                    LITEMATICA_MAIN_MENU = registry.register(ActionSpec.builder()
+                            .id(LITEMATICA_MAIN_MENU_ID)
+                            .name(Component.translatable("controller_qol_compat.action.litematica_main_menu"))
+                            .description(Component.translatable("controller_qol_compat.action.litematica_main_menu.desc"))
+                            .category(techCategory)
+                            .layer(BuiltinActionLayers.IN_GAME)
+                            .build());
+
+                    LITEMATICA_TOGGLE_RENDER = registry.register(ActionSpec.builder()
+                            .id(LITEMATICA_TOGGLE_RENDER_ID)
+                            .name(Component.translatable("controller_qol_compat.action.litematica_toggle_render"))
+                            .description(Component.translatable("controller_qol_compat.action.litematica_toggle_render.desc"))
+                            .category(techCategory)
+                            .layer(BuiltinActionLayers.IN_GAME)
+                            .build());
+
+                    LITEMATICA_TOGGLE_EASY_PLACE = registry.register(ActionSpec.builder()
+                            .id(LITEMATICA_TOGGLE_EASY_PLACE_ID)
+                            .name(Component.translatable("controller_qol_compat.action.litematica_toggle_easy_place"))
+                            .description(Component.translatable("controller_qol_compat.action.litematica_toggle_easy_place.desc"))
+                            .category(techCategory)
+                            .layer(BuiltinActionLayers.IN_GAME)
+                            .build());
+
+                    LITEMATICA_LAYER_UP = registry.register(ActionSpec.builder()
+                            .id(LITEMATICA_LAYER_UP_ID)
+                            .name(Component.translatable("controller_qol_compat.action.litematica_layer_up"))
+                            .description(Component.translatable("controller_qol_compat.action.litematica_layer_up.desc"))
+                            .category(techCategory)
+                            .layer(BuiltinActionLayers.IN_GAME)
+                            .build());
+
+                    LITEMATICA_LAYER_DOWN = registry.register(ActionSpec.builder()
+                            .id(LITEMATICA_LAYER_DOWN_ID)
+                            .name(Component.translatable("controller_qol_compat.action.litematica_layer_down"))
+                            .description(Component.translatable("controller_qol_compat.action.litematica_layer_down.desc"))
+                            .category(techCategory)
+                            .layer(BuiltinActionLayers.IN_GAME)
+                            .build());
+                }
+
+                if (TechModBridge.hasSyncmatica()) {
+                    SYNCMATICA_SHARED_LIST = registry.register(ActionSpec.builder()
+                            .id(SYNCMATICA_SHARED_LIST_ID)
+                            .name(Component.translatable("controller_qol_compat.action.syncmatica_shared_list"))
+                            .description(Component.translatable("controller_qol_compat.action.syncmatica_shared_list.desc"))
+                            .category(techCategory)
+                            .layer(BuiltinActionLayers.IN_GAME)
+                            .build());
+                }
+
+                if (TechModBridge.hasMiniHud()) {
+                    MINIHUD_TOGGLE = registry.register(ActionSpec.builder()
+                            .id(MINIHUD_TOGGLE_ID)
+                            .name(Component.translatable("controller_qol_compat.action.minihud_toggle"))
+                            .description(Component.translatable("controller_qol_compat.action.minihud_toggle.desc"))
+                            .category(techCategory)
+                            .layer(BuiltinActionLayers.IN_GAME)
+                            .build());
+                }
+            }
         });
     }
 }

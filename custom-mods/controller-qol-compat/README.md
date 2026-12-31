@@ -1,8 +1,8 @@
-# Controller QoL Compat (`controller_qol_compat` 1.5.0)
+# Controller QoL Compat (`controller_qol_compat` 1.6.0)
 
 - **运行端（Side）**：**纯客户端（`environment: "client"` — 仅放入客户端整合包 `mods/`，服务端请勿安装）**
 - **前置依赖**：`Minecraft 26.4.1` + `Fabric Loader >= 0.20.0` + `Fabric API` + `Controlify`
-- **可选联动**：`Mod Menu`（游戏内配置界面与扫码配对二维码）、`Xaero's World Map`、`Xaero's Minimap`、`Server Waypoint`、`Roughly Enough Items (REI)`、`Client Sort`、`Easy Magic`、`Tom's Simple Storage Mod`
+- **可选联动**：`Mod Menu`（游戏内配置界面与扫码配对二维码）、`MaLiLib`、`Litematica`、`Syncmatica`、`MiniHUD`、`Tweakeroo`、`Xaero's World Map`、`Xaero's Minimap`、`Server Waypoint`、`Roughly Enough Items (REI)`、`Client Sort`、`Easy Magic`、`Tom's Simple Storage Mod`
 
 ## 核心功能
 
@@ -21,10 +21,15 @@
    - **游戏内图形设置页**：在 `选项 → 模组 (Mod Menu) → Controller QoL Compat`（或虚拟键盘左上角 `⚙ 设置` 按钮）中可免重启一键开启/关闭 HTTP 服务、修改端口、自定义或随机刷新 PIN 码、在局域网 Wi-Fi 与 Tailscale 组网地址间切换，并直接在屏幕右侧渲染**扫码直连二维码**（手机相机一扫免输 IP 和 PIN 直连）。
    - 仅放行本机回环、局域网（RFC1918）与 Tailscale（`100.64.0.0/10` / ULA）网段并通过常量时间 PIN 校验；支持实时双向同步聊天框、命令框、告示牌、铁砧、搜索框文字，以及 **Brigadier 命令 / 玩家名 / REI 中文物品名黄字自动补全与 Tab 键切换**。
 
+5. **生电模组（Litematica / Syncmatica / MiniHUD / Tweakeroo）全套手柄深度适配与自愈修复**：
+   - **MaLiLib 全家族屏幕原生手柄支持**：为 Litematica、Syncmatica、MiniHUD、Tweakeroo 全部 `GuiBase / GuiListBase / GuiConfigsBase` 界面提供虚拟鼠标自动启用、右摇杆丝滑滚动、`LT/RT` 翻页、`LB/RB` 切换配置标签页、`X` 模拟右键切开关/枚举、`A` 点击或编辑文本框自动拉起屏幕虚拟键盘与手机局域网网页同步输入，并在界面标签页及底角动态渲染手柄按键提示。
+   - **「生电快捷中控台」与游戏内扳机桥接**：在 `Controlify` 轮盘菜单（`D-Pad ↓`）新增「生电中控台」，免记组合键一键开关投影渲染、轻松放置（Easy Place）、木棍选区工具、切换分层与层高、沿视线微调投影、打开 Syncmatica 共享列表以及 MiniHUD 常用覆盖层（光照/刷怪球/区块边界/史莱姆区块/结构边界）；同时桥接 `LT / RT` 扳机至 Easy Place 与木棍选点1/2，并仅在启用时于右下角显示精简状态条。
+   - **Syncmatica 0.3.21 首次进服断连自愈**：客户端启动时自动预建 `schematics/sync/` 多级目录，规避上游 `Files.createDirectory` 在全新实例首次连接开启 Syncmatica 的服务器时抛出 `NoSuchFileException` 导致被踢出的问题。
+
 ## 本地编译与测试
 
 ```bash
-# 仅运行全部 5 套纯 Java 数学/安全/补全/二维码光学解码单元测试（无需任何外部 JAR）：
+# 仅运行全部 6 套纯 Java 数学/安全/补全/二维码/生电手柄逻辑单元测试（无需任何外部 JAR）：
 ./custom-mods/controller-qol-compat/build.sh --test-only
 
 # 指定客户端实例与启动器 libraries 完整编译打包（自动提取嵌套 META-INF/jars）：

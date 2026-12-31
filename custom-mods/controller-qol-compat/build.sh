@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Portable build script for Controller QoL Compat 1.5.0 (Client-Only, Minecraft 26.4.1 / Java 25).
+# Portable build script for Controller QoL Compat 1.6.0 (Client-Only, Minecraft 26.4.1 / Java 25).
 # Modes:
 #   1) ./build.sh --test-only
 #      Compiles & runs pure-Java unit tests with ZERO external Minecraft/mod JARs.
 #   2) MC_CLASSPATH="/path/to/mc_libs/*:/path/to/mods/*" ./build.sh
 #      OR MC_GAME_DIR="/path/to/instance/minecraft" MC_LIBRARIES_DIR="/path/to/launcher/libraries" ./build.sh
-#      Automatically extracts nested Fabric META-INF/jars/*.jar, runs all unit tests, and builds controller-qol-compat-1.5.0.jar.
+#      Automatically extracts nested Fabric META-INF/jars/*.jar, runs all unit tests, and builds controller-qol-compat-1.6.0.jar.
 
 MOD_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${MOD_ROOT}/build"
 MAIN_CLASSES="${BUILD_DIR}/main-classes"
 TEST_CLASSES="${BUILD_DIR}/test-classes"
 NESTED_JARS="${BUILD_DIR}/nested-jars"
-JAR_PATH="${BUILD_DIR}/controller-qol-compat-1.5.0.jar"
+JAR_PATH="${BUILD_DIR}/controller-qol-compat-1.6.0.jar"
 
 JAVAC_BIN="${JAVAC_BIN:-}"
 if [ -z "${JAVAC_BIN}" ]; then
@@ -50,16 +50,19 @@ if [ "${1:-}" = "--test-only" ]; then
     "${MOD_ROOT}/src/main/java/com/zuretz/controllerqol/MobileInputLogic.java" \
     "${MOD_ROOT}/src/main/java/com/zuretz/controllerqol/XaeroWaypointFocusTracker.java" \
     "${MOD_ROOT}/src/main/java/com/zuretz/controllerqol/QrCodeMatrix.java" \
+    "${MOD_ROOT}/src/main/java/com/zuretz/controllerqol/TechControllerLogic.java" \
     "${MOD_ROOT}/src/test/java/com/zuretz/controllerqol/ControllerQolMathTest.java" \
     "${MOD_ROOT}/src/test/java/com/zuretz/controllerqol/HotbarWheelMathTest.java" \
     "${MOD_ROOT}/src/test/java/com/zuretz/controllerqol/GameplayQolMathTest.java" \
     "${MOD_ROOT}/src/test/java/com/zuretz/controllerqol/MobileInputLogicTest.java" \
-    "${MOD_ROOT}/src/test/java/com/zuretz/controllerqol/QrCodeMatrixTest.java"
+    "${MOD_ROOT}/src/test/java/com/zuretz/controllerqol/QrCodeMatrixTest.java" \
+    "${MOD_ROOT}/src/test/java/com/zuretz/controllerqol/TechControllerLogicTest.java"
   "${JAVA_BIN}" -cp "${TEST_CLASSES}" com.zuretz.controllerqol.ControllerQolMathTest
   "${JAVA_BIN}" -cp "${TEST_CLASSES}" com.zuretz.controllerqol.HotbarWheelMathTest
   "${JAVA_BIN}" -cp "${TEST_CLASSES}" com.zuretz.controllerqol.GameplayQolMathTest
   "${JAVA_BIN}" -cp "${TEST_CLASSES}" com.zuretz.controllerqol.MobileInputLogicTest
   "${JAVA_BIN}" -cp "${TEST_CLASSES}" com.zuretz.controllerqol.QrCodeMatrixTest
+  "${JAVA_BIN}" -cp "${TEST_CLASSES}" com.zuretz.controllerqol.TechControllerLogicTest
   exit 0
 fi
 
@@ -118,6 +121,7 @@ find "${MOD_ROOT}/src/test/java" -name '*.java' | sort > "${BUILD_DIR}/test-sour
 "${JAVA_BIN}" -cp "${TEST_CLASSES}:${MAIN_CLASSES}:${RESOLVED_CP}" com.zuretz.controllerqol.GameplayQolMathTest
 "${JAVA_BIN}" -cp "${TEST_CLASSES}:${MAIN_CLASSES}:${RESOLVED_CP}" com.zuretz.controllerqol.MobileInputLogicTest
 "${JAVA_BIN}" -cp "${TEST_CLASSES}:${MAIN_CLASSES}:${RESOLVED_CP}" com.zuretz.controllerqol.QrCodeMatrixTest
+"${JAVA_BIN}" -cp "${TEST_CLASSES}:${MAIN_CLASSES}:${RESOLVED_CP}" com.zuretz.controllerqol.TechControllerLogicTest
 
 if "${JAR_BIN}" --help 2>&1 | grep -q -- "--date"; then
   "${JAR_BIN}" --create --date="2026-12-31T00:00:00Z" --file "${JAR_PATH}" -C "${MAIN_CLASSES}" .

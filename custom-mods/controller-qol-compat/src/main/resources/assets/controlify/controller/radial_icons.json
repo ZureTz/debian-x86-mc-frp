@@ -1,0 +1,10 @@
+{
+  "controller_qol_compat:tech_quick_menu": { "model": "minecraft:repeater" },
+  "controller_qol_compat:litematica_main_menu": { "model": "minecraft:structure_block" },
+  "controller_qol_compat:syncmatica_shared_list": { "model": "minecraft:ender_chest" },
+  "controller_qol_compat:litematica_toggle_render": { "model": "minecraft:ender_eye" },
+  "controller_qol_compat:litematica_toggle_easy_place": { "model": "minecraft:piston" },
+  "controller_qol_compat:litematica_layer_up": { "model": "minecraft:scaffolding" },
+  "controller_qol_compat:litematica_layer_down": { "model": "minecraft:ladder" },
+  "controller_qol_compat:minihud_toggle": { "model": "minecraft:beacon" }
+}

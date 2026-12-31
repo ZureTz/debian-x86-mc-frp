@@ -4,7 +4,7 @@
 
 > **重要部署原则（严格区分运行端）**：
 > - **服务端（`/home/mc/server/mods/`）** 只安装 **`纯服务端`** + **`双端通用`** 共 **2 个** 自研 Mod（`easyauth-trusted-subnets` 与 `block-tool-tags-fix`），由 `scripts/deploy-debian-x86.sh` 自动编译上传；**严禁**将纯客户端 Mod 放入服务端。
-> - **客户端整合包（`Beijing-Survival-26.4.1-v1.5.0.mrpack`）** 只安装 **`双端通用`** + **`纯客户端`** 共 **5 个** 自研 Mod；**不需要也不应**放入 `easyauth-trusted-subnets`。
+> - **客户端整合包（`Beijing-Survival-26.4.1-v1.6.1.mrpack`）** 只安装 **`双端通用`** + **`纯客户端`** 共 **5 个** 自研 Mod；**不需要也不应**放入 `easyauth-trusted-subnets`。
 
 ## 自研 Mod 总览与端侧对照表
 
@@ -15,4 +15,4 @@
 | [`xaero-default-server-waypoint`](xaero-default-server-waypoint/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | 是（内置 Stubs） | 按 `B` 或大地图新建标点时自动接管并跳转到 `Server Waypoint` 全服共享标点界面 |
 | [`diagonal-windows-continuity-compat`](diagonal-windows-continuity-compat/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | 是（内置 Stubs） | 修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及新旧玻璃板接缝剔除 |
 | [`toms-storage-controlify-compat`](toms-storage-controlify-compat/) | `1.0.0` | `"client"`（纯客户端） | 不装 | **必装** | `--test-only` 直跑单测；打包需客户端库 | 为 `Tom's Simple Storage Mod` 存储/合成终端、档案柜、配置器提供完整 `Controlify` 手柄操控 |
-| [`controller-qol-compat`](controller-qol-compat/) | `1.5.0` | `"client"`（纯客户端） | 不装 | **必装** | `--test-only` 直跑单测；打包需客户端库 | 主机级手柄与生存 QoL 合集：长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、LRU 智能切工具、工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 地图全手柄直操与图标提示、可选局域网手机 MC 风格网页打字（支持 Mod Menu 游戏内开关/端口/PIN 设置、屏幕二维码扫码直连与黄字/Tab 自动补全，默认关闭） |
+| [`controller-qol-compat`](controller-qol-compat/) | `1.6.0` | `"client"`（纯客户端） | 不装 | **必装** | `--test-only` 直跑单测；打包需客户端库 | 主机级手柄与生存/生电 QoL 合集：长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、LRU 智能切工具、工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 地图与 MaLiLib（Litematica/Syncmatica/MiniHUD/Tweakeroo）全手柄直操与图标提示、生电快捷中控台与 Easy Place / 木棍扳机桥接、Syncmatica 首次进服 `schematics/sync` 自动建目录修复、可选局域网手机 MC 风格网页打字（支持 Mod Menu 游戏内设置与扫码直连，默认关闭） |

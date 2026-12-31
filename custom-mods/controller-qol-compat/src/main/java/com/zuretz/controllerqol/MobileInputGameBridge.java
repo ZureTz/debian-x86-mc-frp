@@ -592,6 +592,15 @@ final class MobileInputGameBridge {
                 && creative.controlify$getSearchBox() == box) {
             creative.controlify$refreshSearchResults();
         }
+        if (MalilibBridge.isMalilibScreen(ownerScreen)) {
+            for (MalilibBridge.TextTarget t : MalilibBridge.collectTextTargets(ownerScreen)) {
+                if (t.editBox() == box) {
+                    MalilibBridge.focusTextTarget(ownerScreen, t);
+                    MalilibBridge.notifyExternalEdit(t);
+                    break;
+                }
+            }
+        }
     }
 
     private static EditBox resolvePrimaryEditBox(Screen screen) {
@@ -614,6 +623,13 @@ final class MobileInputGameBridge {
             EditBox swSearch = reflectFirstEditBoxField(screen);
             if (swSearch != null && swSearch.isVisible() && swSearch.active) {
                 return swSearch;
+            }
+        }
+        // Check MaLiLib GuiBase text fields / search bars (Litematica, Syncmatica, MiniHUD, Tweakeroo)
+        if (MalilibBridge.isMalilibScreen(screen)) {
+            MalilibBridge.TextTarget mt = MalilibBridge.findPrimaryTextTarget(screen);
+            if (mt != null && mt.editBox() != null) {
+                return mt.editBox();
             }
         }
         return null;
@@ -739,6 +755,18 @@ final class MobileInputGameBridge {
         }
         if (cls.startsWith("com.tom.storagemod.screen.")) {
             return "Tom 存储终端搜索";
+        }
+        if (cls.startsWith("fi.dy.masa.litematica.gui.")) {
+            return "Litematica 投影输入/搜索";
+        }
+        if (cls.startsWith("ch.endte.syncmatica.")) {
+            return "Syncmatica 共享投影搜索";
+        }
+        if (cls.startsWith("fi.dy.masa.minihud.gui.")) {
+            return "MiniHUD 设置/刷怪球输入";
+        }
+        if (cls.startsWith("fi.dy.masa.tweakeroo.gui.")) {
+            return "Tweakeroo 设置搜索";
         }
         if (screen instanceof AnvilScreen) {
             return "铁砧物品改名";
