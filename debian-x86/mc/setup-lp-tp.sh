@@ -17,6 +17,7 @@ fi
 
 run_lp() {
   "${MC_CMD}" "lp $*"
+  sleep 0.3
 }
 
 echo "==> Configuring default group (/tp + map teleport)..."
@@ -37,6 +38,17 @@ for sub in align anchored as at facing if on positioned rotated store summon unl
   run_lp "group default permission set minecraft.command.execute.${sub} false"
 done
 
+echo "==> Configuring default group (Servux survival read/easy-place nodes; paste/tasks/admin restricted)..."
+# Fabric Permission API v1 -> LuckPerms maps Identifier("servux", path) to "servux.<path>"
+run_lp "group default permission set servux.main.easy_place true"
+run_lp "group default permission set servux.litematic_data.data_provider true"
+run_lp "group default permission set servux.hud_data.data_provider true"
+run_lp "group default permission set servux.hud_data.seed true"
+run_lp "group default permission set servux.structure_bounding_boxes.data_provider true"
+run_lp "group default permission set servux.entity_data.data_provider true"
+run_lp "group default permission set servux.entity_data.nbt_query_override true"
+run_lp "group default permission set servux.tweaks_data.data_provider true"
+
 echo "==> Configuring admin group (weight 100) for OP user(s): ${ADMIN_USERS[*]}..."
 run_lp "creategroup admin" || true
 run_lp "group admin setweight 100"
@@ -51,6 +63,7 @@ for sub in align anchored as at facing if on positioned rotated store summon unl
   run_lp "group admin permission set minecraft.command.execute.${sub} true"
 done
 run_lp "group admin permission set luckperms.* true"
+run_lp "group admin permission set servux.* true"
 for ADMIN_USER in "${ADMIN_USERS[@]}"; do
   [ -n "${ADMIN_USER}" ] || continue
   ADMIN_UUID=$(python3 -c 'import hashlib,sys,uuid; h=bytearray(hashlib.md5(("OfflinePlayer:"+sys.argv[1]).encode()).digest()); h[6]=(h[6]&0x0f)|0x30; h[8]=(h[8]&0x3f)|0x80; print(uuid.UUID(bytes=bytes(h)))' "${ADMIN_USER}")

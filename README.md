@@ -24,7 +24,7 @@ flowchart LR
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=5000M`、`MemoryMax=5400M`、`Nice=5`（支持最高 20 人同时在线并留足 Java 25 堆外内存余量），保障同机 `mihomo` 与 Home Assistant 稳定运行。
 3. **Vanilla+ 优化、远景 LOD、地图/标点/投影全服同步、生电工具与家具/仓库扩展（64 个服务端 JAR）**：
    - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，新增 24 个功能 Mod + 3 个生电服务端支持 Mod（**Servux**、**Carpet**、**Syncmatica**）+ 1 个自研双端方块工具标签修复 Mod（`block-tool-tags-fix`）+ 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库、**Server Waypoint** / **MapSyncer** 地图同步，以及 Litematica/MiniHUD/Tweakeroo/Carpet/Syncmatica 生电生态支持）。
-   - `EasyAuth` 的 `allowed-custom-packets` 已放行登录前握手通道（`xaeroworldmap:`、`xaerominimap:`、`xaerolib:`、`distanthorizons:`、`weaponmaster_ydm:`、`puzzleslib:`、`server_waypoint:`、`mapsyncer:`、`servux:`、`syncmatica:`、`carpet:`）。
+   - `EasyAuth` 的 `allowed-custom-packets`（实测 EasyAuth 3.5.3 采用精确 `String.equals()` 匹配而非前缀匹配）已显式放行登录/加入初期所需的完整通道 ID：`minecraft:register` / `minecraft:unregister` / `minecraft:brand`、`servux:litematics` / `servux:hud_metadata` / `servux:structures` / `servux:entity_data` / `servux:tweaks`、`carpet:hello`、`syncmatica:main`、`distant_horizons:message`、`xaeroworldmap:main`、`xaerominimap:main`、`mapsyncer:*`（具体通道）、`server_waypoint:*`（具体通道）与 `puzzleslib:*`（具体通道）。
    - 完整服务端版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)，客户端增量同步清单见 [`docs/client-mods-manifest.json`](docs/client-mods-manifest.json)。
 4. **公网离线服安全加固与内网/Tailscale 免密登录**：
    - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。

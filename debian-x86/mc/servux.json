@@ -23,8 +23,8 @@
   },
   "litematic_data": {
     "permission_level": 0,
-    "permission_level_paste": 0,
-    "permission_level_tasks": 0,
+    "permission_level_paste": 2,
+    "permission_level_tasks": 2,
     "player_task_feedback": false,
     "fix_rail_rotations": true,
     "fix_stairs_mirror": true,
