@@ -30,7 +30,7 @@ if [ "${FRP_AUTH_TOKEN}" = "REPLACE_WITH_STRONG_FRP_TOKEN" ] || [ "${RCON_PASSWO
 fi
 
 echo "==> Step 1: Installing OpenJDK 25 and preparing /home/mc on ${SSH_HOST}..."
-ssh "${SSH_HOST}" 'sh -c "set -e; sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jre-headless; id -u mc >/dev/null 2>&1 || sudo useradd -r -m -d /home/mc -s /usr/sbin/nologin mc; sudo usermod -aG mc trozure; sudo mkdir -p /home/mc/server/mods /home/mc/server/config/EasyAuth /home/mc/server/config/skinrestorer/skins /home/mc/server/config/Veinminer /home/mc/server/config/xaero/lib /home/mc/server/config/xaero/world-map /home/mc/server/config/xaero/minimap /home/mc/server/config/server_waypoint /home/mc/server/config/servercore /home/mc/server/automodpack/host-modpack /home/mc/backups /home/mc/snapshots /home/mc/frp; sudo chown -R mc:mc /home/mc; sudo chmod 750 /home/mc; sudo chmod 775 /home/mc/server /home/mc/server/mods /home/mc/backups /home/mc/snapshots /home/mc/frp"'
+ssh "${SSH_HOST}" 'sh -c "set -e; sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-25-jre-headless; id -u mc >/dev/null 2>&1 || sudo useradd -r -m -d /home/mc -s /usr/sbin/nologin mc; sudo usermod -aG mc trozure; sudo mkdir -p /home/mc/server/mods /home/mc/server/config/EasyAuth /home/mc/server/config/skinrestorer/skins /home/mc/server/config/Veinminer /home/mc/server/config/xaero/lib /home/mc/server/config/xaero/world-map /home/mc/server/config/xaero/minimap /home/mc/server/config/server_waypoint /home/mc/server/config/servercore /home/mc/server/config/tab /home/mc/server/automodpack/host-modpack /home/mc/backups /home/mc/snapshots /home/mc/frp; sudo chown -R mc:mc /home/mc; sudo chmod 750 /home/mc; sudo chmod 775 /home/mc/server /home/mc/server/mods /home/mc/backups /home/mc/snapshots /home/mc/frp"'
 
 echo "==> Step 2: Downloading Fabric ${MC_VERSION} and verified server-side mods..."
 ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY='${DOWNLOAD_HTTP_PROXY}' python3 -u -" \
@@ -86,6 +86,9 @@ ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/mapsyncer-server.properties >
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/servercore/config.yml >/dev/null" < "${REPO_ROOT}/debian-x86/mc/servercore/config.yml"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/servercore/optimizations.yml >/dev/null" < "${REPO_ROOT}/debian-x86/mc/servercore/optimizations.yml"
 ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/servux.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/servux.json"
+ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/styled-nicknames.json >/dev/null" < "${REPO_ROOT}/debian-x86/mc/styled-nicknames.json"
+ssh "${SSH_HOST}" "sudo mkdir -p /home/mc/server/config/tab && sudo tee /home/mc/server/config/tab/config.yml >/dev/null" < "${REPO_ROOT}/debian-x86/mc/tab/config.yml"
+ssh "${SSH_HOST}" "sudo tee /home/mc/server/config/tab/groups.yml >/dev/null" < "${REPO_ROOT}/debian-x86/mc/tab/groups.yml"
 ssh "${SSH_HOST}" "sudo mkdir -p /home/mc/server/automodpack && sudo tee /home/mc/server/automodpack/server.toml >/dev/null" < "${REPO_ROOT}/debian-x86/mc/automodpack/server.toml"
 ssh "${SSH_HOST}" "sudo mkdir -p /home/mc/server/world && sudo tee /home/mc/server/world/carpet.conf >/dev/null" < "${REPO_ROOT}/debian-x86/mc/carpet.conf"
 

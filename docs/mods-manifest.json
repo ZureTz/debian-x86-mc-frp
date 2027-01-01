@@ -465,6 +465,22 @@
       "filename": "automodpack-5.0.0-rc.12.jar",
       "size_bytes": 3867926,
       "sha512": "979d3950d6d7b3fc16ee1072d34602e9064d5d2e33195aa9acf9d5cc01e3b1649cedeecab2e5cee47703b2c0f761e53e8ca1dc17e750b972791dd5beb0a209ef"
+    },
+    {
+      "slug": "styled-nicknames",
+      "category": "qol",
+      "side": "server",
+      "filename": "styled-nicknames-1.15.0+26.4.jar",
+      "size_bytes": 299061,
+      "sha512": "b5147d5b10d5db7f03bb1364f2f6a8ddde9637e578d81c18c0e0614ba3300731a0384d4cc1001457944e8f3e574e0dab01f608e240d6f825d09e54fc18c34573"
+    },
+    {
+      "slug": "tab-was-taken",
+      "category": "qol",
+      "side": "server",
+      "filename": "TAB-v6.3.0.jar",
+      "size_bytes": 8344558,
+      "sha512": "dd2c7a13341760c362af382fa14015118fdff51766bbc8866977a432421c95ecc07432ce4f0294eecdc0d8b5bd567473d0c3faa732b4ba272dab3d022d99504b"
     }
   ]
 }

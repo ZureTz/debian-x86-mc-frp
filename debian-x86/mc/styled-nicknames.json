@@ -1,0 +1,22 @@
+{
+  "CONFIG_VERSION_DONT_TOUCH_THIS": 2,
+  "_comment": "Before changing anything, see https://github.com/Patbox/StyledNicknames#configuration",
+  "allowByDefault": true,
+  "nicknameFormat": "${nickname}",
+  "nicknameFormatColor": "${nickname}",
+  "maxLength": 24,
+  "changeDisplayName": true,
+  "changePlayerListName": false,
+  "allowLegacyFormatting": false,
+  "nicknameChangedMessage": "<green>你的昵称已修改为：<white>${nickname}</white></green>",
+  "nicknameResetMessage": "<yellow>你的昵称已清除，已恢复原名。</yellow>",
+  "defaultEnabledFormatting": {
+    "color": true,
+    "gr": true,
+    "gradient": true,
+    "obfuscated": false
+  },
+  "tooLongMessage": "<red>昵称过长（最多 24 个字符）！</red>",
+  "allowSpacesInNicknames": false,
+  "nicknameCantContainSpacesMessage": "<red>昵称不能包含空格！</red>"
+}

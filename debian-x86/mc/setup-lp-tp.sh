@@ -49,6 +49,10 @@ run_lp "group default permission set servux.entity_data.data_provider true"
 run_lp "group default permission set servux.entity_data.nbt_query_override true"
 run_lp "group default permission set servux.tweaks_data.data_provider true"
 
+echo "==> Configuring default group (Styled Nicknames self-nick & realname lookup)..."
+run_lp "group default permission set stylednicknames.use true"
+run_lp "group default permission set stylednicknames.realname true"
+
 echo "==> Configuring admin group (weight 100) for OP user(s): ${ADMIN_USERS[*]}..."
 run_lp "creategroup admin" || true
 run_lp "group admin setweight 100"
@@ -64,6 +68,8 @@ for sub in align anchored as at facing if on positioned rotated store summon unl
 done
 run_lp "group admin permission set luckperms.* true"
 run_lp "group admin permission set servux.* true"
+run_lp "group admin permission set stylednicknames.* true"
+run_lp "group admin permission set tab.admin true"
 for ADMIN_USER in "${ADMIN_USERS[@]}"; do
   [ -n "${ADMIN_USER}" ] || continue
   ADMIN_UUID=$(python3 -c 'import hashlib,sys,uuid; h=bytearray(hashlib.md5(("OfflinePlayer:"+sys.argv[1]).encode()).digest()); h[6]=(h[6]&0x0f)|0x30; h[8]=(h[8]&0x3f)|0x80; print(uuid.UUID(bytes=bytes(h)))' "${ADMIN_USER}")

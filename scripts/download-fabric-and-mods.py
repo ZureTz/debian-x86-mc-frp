@@ -72,6 +72,9 @@ TARGET_SLUGS = [
     "syncmatica",
     # Client modpack hot-update hosting
     "automodpack",
+    # Server-side nicknames & nametag/tablist formatting
+    "styled-nicknames",
+    "tab-was-taken",
 ]
 
 
