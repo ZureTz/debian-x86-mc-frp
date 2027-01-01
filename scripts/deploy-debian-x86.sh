@@ -41,8 +41,8 @@ ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY
 if [ -x "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh" ]; then
   echo "==> Step 2b: Building and uploading server-only custom mod easyauth-trusted-subnets..."
   "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh"
-  ssh "${SSH_HOST}" "sudo rm -f /home/mc/server/mods/easyauth-trusted-subnets-*.jar && sudo tee /home/mc/server/mods/easyauth-trusted-subnets-1.1.0.jar >/dev/null" \
-    < "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build/easyauth-trusted-subnets-1.1.0.jar"
+  ssh "${SSH_HOST}" "sudo rm -f /home/mc/server/mods/easyauth-trusted-subnets-*.jar && sudo tee /home/mc/server/mods/easyauth-trusted-subnets-1.2.0.jar >/dev/null" \
+    < "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build/easyauth-trusted-subnets-1.2.0.jar"
 fi
 
 if [ -x "${REPO_ROOT}/custom-mods/block-tool-tags-fix/build.sh" ]; then

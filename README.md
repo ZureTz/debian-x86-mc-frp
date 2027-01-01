@@ -31,10 +31,14 @@ flowchart LR
    - **AutoModpack 5.0.0-rc.12 客户端自动热更新托管**：采用 `HOLEPUNCH` 模式复用现有 `25565` 端口（无需新增 FRP 端口或防火墙规则），内置 TLS 证书（`automodpack/credentials` 已纳入备份且不入库）、上行限速 `20 Mbps` 且开启 `fallback-downloads = true`（优先 Modrinth CDN，失败自动回退服务端）；按 `main`（必填核心 37 双端精确白名单 + 6 必装客户端 Mod）/ `performance` / `visuals` / `distant-horizons` / `shaders` / `qol` / `crosshair` / `controller` 八分组下发（其中遥远地平线与动态准星独立为默认装上、可单独取消的 `RECOMMENDED` 分组），严格隔离纯服务端 Mod；过渡期 `require-automodpack = false` + 进服更新提示，兼容未升级老客户端。
    - `EasyAuth` 的 `allowed-custom-packets`（实测 EasyAuth 3.5.3 采用精确 `String.equals()` 匹配而非前缀匹配）已显式放行登录/加入初期所需的完整通道 ID：`minecraft:register` / `minecraft:unregister` / `minecraft:brand`、`servux:litematics` / `servux:hud_metadata` / `servux:structures` / `servux:entity_data` / `servux:tweaks`、`carpet:hello`、`syncmatica:main`、`distant_horizons:message`、`xaeroworldmap:main`、`xaerominimap:main`、`mapsyncer:*`（具体通道）、`server_waypoint:*`（具体通道）、`puzzleslib:*`（具体通道）与 `automodpack:handshake` / `connect` / `live_sync` / `reconfigure` / `server_screen`。
    - 完整服务端版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)，客户端增量同步清单见 [`docs/client-mods-manifest.json`](docs/client-mods-manifest.json)。
-4. **公网离线服安全加固与内网/Tailscale 免密登录**：
-   - `white-list=true` + `enforce-whitelist=true` + `EasyAuth 3.5.3` 进服密码认证。
-   - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录。
-   - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（`1.1.0`，源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载），直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的所有玩家始终强制密码验证；同时针对精确类名 `carpet.patches.EntityPlayerMPFake` 在 `JOIN` 前置阶段预加载 LuckPerms 用户并确认跳过 EasyAuth，保证 Carpet 假人不被 LuckPerms/EasyAuth 拦截。
+4. **公网混合正版自动登录、正版占坑锁定与内网/Tailscale 免密登录**：
+   - `white-list=true` + `enforce-whitelist=true` + `online-mode=true`（由 `EasyAuth 3.5.3` 接管混合登录：`premium-auto-login=true`、`offline-by-default=false`、`forced-offline-uuid=true`）。
+   - 正版玩家通过真实 Mojang `hasJoined` 加密校验后直接免注册免 `/login` 进服，并通过 `forced-offline-uuid=true` 映射回既有离线 UUID（全服存档、白名单、OP、LuckPerms、皮肤、宠物与墓碑 100% 无损保留）；ID 一旦被正版玩家认领即永久标记 `onlineAccount=TRUE`，后续在握手层强制要求 Mojang 验证、彻底禁止离线账号密码登录，仅可通过管理员命令 `/auth markAsOffline <玩家名>` 手动覆写。离线玩家仍正常走 EasyAuth 密码认证。
+   - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录与强制离线 UUID。
+   - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（`1.2.0`，源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载）：
+     - 直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的离线玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的离线玩家始终强制密码验证；
+     - 针对精确类名 `carpet.patches.EntityPlayerMPFake` 在 `JOIN` 前置阶段预加载 LuckPerms 用户并确认跳过 EasyAuth，保证 Carpet 假人不被 LuckPerms/EasyAuth 拦截；
+     - 通过 `ServerLoginPacketListenerImplMixin` 监控 `UNKNOWN -> TRUE` 临时正版认领，若客户端未通过 Mojang `hasJoined` 或未过白名单即在登录阶段断开，自动回滚为 `UNKNOWN` 防止伪造 UUID 误锁；正版验证通过进入配置/游戏阶段后永久确认锁定并自动清空 `easyauth.db` 残留的旧离线密码哈希。
 5. **软硬件双层断电防护（USB UPS 动态等待优雅关机 + 30 分钟智能增量快照 + 启动前坏档自检）与每日热备份/凌晨预生成**：
    - **USB UPS 实时数据驱动优雅关服与关机（NUT `nutdrv_qx` + `mc-ups-guard.service`）**：针对 `0665:5161`（Voltronic-QS 协议）USB UPS，通过 NUT 仅绑定回环 `127.0.0.1:3493` / `::1:3493`（零端口暴露，可供同机 Home Assistant 读取）；市电中断（`OB`）10 秒消抖后立即先行执行 RCON `save-all flush` 并通知在线玩家，随后根据实时 `ups.load`、`battery.charge`、`battery.voltage`、`battery.runtime` 动态计算等待时长（`45s ~ 480s`，N100 日常 `~13%` 负载满电等待 8 分钟，高负载自动缩短），中途来电（`OL`）自动取消倒计时；若超时仍未来电或触及任一实时安全底线（电压 `<= 11.40V`、电量 `<= 35%`、预估剩余续航 `<= 180s` 或硬件 `LB` 低电告警），先完整优雅停止 `mc-server.service`（`save-all flush` + `stop` + `sync`），再通过 `upsmon -c fsd` 执行系统关机与 UPS `shutdown.return`（来电自动恢复供电唤醒，设 `POWEROFF_WAIT=90s` 防关机临界来电卡死）。
    - **30 分钟硬链接增量快照（`mc-snapshot.timer`，每小时 `:15` / `:45` 错峰运行）**：仅在有玩家在线或自上次快照后发生玩家活动时触发（无人时不空写 SSD）；执行 RCON `save-off` → `save-all flush` → 对未变动区块硬链接复用、仅复制变动文件、对 SQLite 使用热备份 API → `save-on`，秒级完成并滚动保留最近 **48 份**，配合 `mc-snapshot list / now / restore` 一键回滚。
@@ -55,7 +59,7 @@ flowchart LR
 │   └── client-mods-manifest.json         # 客户端同步增量与自研 Mod 清单（含直链与 SHA-512）
 ├── custom-mods/                          # 自研伴侣与兼容修复 Mod（详见 custom-mods/README.md）
 │   ├── README.md                         # 自研 Mod 总览与【纯服务端 / 双端通用 / 纯客户端】部署对照表
-│   ├── easyauth-trusted-subnets/         # [纯服务端] Tailscale + 本地 LAN 网段自动免密登录
+│   ├── easyauth-trusted-subnets/         # [纯服务端] Tailscale/LAN 免密、Carpet 假人兼容与正版认领防误锁加固
 │   ├── block-tool-tags-fix/              # [双端通用] 修复替换方块(附魔台/铁砧/斜墙等)与模组家具/灯具缺失工具标签与掉落
 │   ├── xaero-default-server-waypoint/    # [纯客户端] 按 B / 地图默认新建标点自动转全服共享同步
 │   ├── diagonal-windows-continuity-compat/ # [纯客户端] 修复斜向玻璃板与 Continuity 连接材质 / PBR 贴图冲突
@@ -196,7 +200,7 @@ flowchart LR
 完整编译说明与设计细节请参阅 [`custom-mods/README.md`](custom-mods/README.md)。部署时请严格按端侧区分：
 
 - **仅部署到服务端（1 个）**：
-  - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.1.0`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证），并在 `JOIN` 前置阶段为 Carpet 假人（`EntityPlayerMPFake`）预加载 LuckPerms 权限防踢出。
+  - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.2.0`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证）、Carpet 假人（`EntityPlayerMPFake`）LuckPerms 预加载，以及 EasyAuth 混合正版认领防伪造 UUID 误锁回滚与旧离线密码清理。
 - **服务端 + 客户端双端均需安装（1 个）**：
   - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
 - **仅打包进客户端整合包（4 个，服务端严禁安装）**：
