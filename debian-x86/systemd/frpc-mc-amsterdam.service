@@ -1,0 +1,18 @@
+[Unit]
+Description=FRP Client for Minecraft Server (Amsterdam CN2 Public IP)
+After=network-online.target mc-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mc
+Group=mc
+ExecStart=/home/mc/frp/frpc -c /home/mc/frp/frpc-amsterdam.toml
+Restart=always
+RestartSec=5
+CPUQuota=50%
+MemoryMax=128M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

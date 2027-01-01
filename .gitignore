@@ -8,7 +8,9 @@ debian-x86/mc/automodpack/credentials/
 debian-x86/mc/automodpack/server/
 debian-x86/mc/automodpack/host-modpack/
 debian-x86/frp/frpc.toml
+debian-x86/frp/frpc-amsterdam.toml
 debian-beijing/frp/frps.toml
+vps-amsterdam/frp/frps.toml
 
 # Minecraft runtime data & binaries
 world/

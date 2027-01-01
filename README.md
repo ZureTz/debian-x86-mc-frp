@@ -1,6 +1,6 @@
 # debian-x86 Minecraft Java (Fabric 26.4.1) + FRP Reverse Proxy
 
-在低功耗 `debian-x86`（Intel N100 4C4T / 8G RAM / Debian 13）上隔离部署 **Minecraft Java Edition 26.4.1（Fabric 0.20.1）** Vanilla+ 生存服（含服务端性能/远景/地图/安全加固与双端武器 QoL、建筑家具、轻量大仓库扩展），并通过 **FRP (`v0.72.1`, TLS + Token)** 反向代理至北京公网服务器（Debian 13）提供稳定联机。
+在低功耗 `debian-x86`（Intel N100 4C4T / 8G RAM / Debian 13）上隔离部署 **Minecraft Java Edition 26.4.1（Fabric 0.20.1）** Vanilla+ 生存服（含服务端性能/远景/地图/安全加固与双端武器 QoL、建筑家具、轻量大仓库扩展），并通过 **FRP (`v0.72.1`, TLS + 独立 Token)** 双入口并行反向代理至**北京公网服务器**（国内玩家）与**阿姆斯特丹 CN2 公网服务器**（海外玩家，如英国），提供稳定低延迟联机。
 
 > **安全说明**：本仓库中的所有密码、FRP Token、公网 IP 均已脱敏为占位符模板（`.env.example` / `*.example`），不包含任何真实凭据或存档数据。
 
@@ -8,10 +8,14 @@
 
 ```mermaid
 flowchart LR
-    P["Minecraft Java 26.4.1 Fabric 客户端"] -- "TCP 25565" --> BJ["北京公网 VPS (frps-mc.service)"]
-    FRPC["debian-x86 (frpc-mc.service, uid=mc)"] -- "Outbound TCP 7000 (TLS + Token)" --> BJ
-    BJ -- "FRP 隧道回源" --> FRPC
-    FRPC -- "127.0.0.1:25565" --> MC["debian-x86 (mc-server.service, Fabric 26.4.1)"]
+    P1["国内 Fabric 26.4.1 客户端"] -- "TCP 25565" --> BJ["北京公网 VPS (frps-mc.service)"]
+    P2["海外 Fabric 26.4.1 客户端"] -- "TCP 25565" --> AMS["阿姆斯特丹 CN2 VPS (frps-mc.service)"]
+    FRPC1["debian-x86 (frpc-mc.service, uid=mc)"] -- "Outbound TCP 7000 (TLS + Token)" --> BJ
+    FRPC2["debian-x86 (frpc-mc-amsterdam.service, uid=mc)"] -- "Outbound TCP 7000 (TLS + Token)" --> AMS
+    BJ -- "FRP 隧道回源" --> FRPC1
+    AMS -- "FRP 隧道回源" --> FRPC2
+    FRPC1 -- "127.0.0.1:25565" --> MC["debian-x86 (mc-server.service, Fabric 26.4.1)"]
+    FRPC2 -- "127.0.0.1:25565" --> MC
 ```
 
 ### 核心设计特点
@@ -94,7 +98,8 @@ flowchart LR
 │   │   │   └── server.toml               # AutoModpack 5.0 托管配置（HOLEPUNCH 复用 25565、6 分组、精确 37 双端 Mod 白名单）
 │   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、每日 05:30 定时更新、进服自动同步、512 KB/s）
 │   ├── frp/
-│   │   └── frpc.toml.example             # FRP 客户端配置模板
+│   │   ├── frpc.toml.example             # 北京公网入口 FRP 客户端配置模板
+│   │   └── frpc-amsterdam.toml.example   # 阿姆斯特丹 CN2 入口 FRP 客户端配置模板
 │   ├── nut/
 │   │   ├── nut.conf                      # NUT standalone 模式与 POWEROFF_WAIT=90s 防电源竞态配置
 │   │   ├── ups.conf                      # 0665:5161 USB UPS (nutdrv_qx / voltronic-qs) 驱动与校准配置
@@ -106,7 +111,8 @@ flowchart LR
 │   │   └── mc-ups-shutdown.sh            # upsmon SHUTDOWNCMD 兜底停 MC + 关机脚本
 │   └── systemd/
 │       ├── mc-server.service             # 带 CPU/内存限制的 MC 服务单元
-│       ├── frpc-mc.service               # FRP 客户端服务单元
+│       ├── frpc-mc.service               # 北京公网入口 FRP 客户端服务单元
+│       ├── frpc-mc-amsterdam.service     # 阿姆斯特丹 CN2 入口 FRP 客户端服务单元
 │       ├── mc-ups-guard.service          # UPS 断电动态等待优雅关服与关机守护服务
 │       ├── mc-backup.service             # 备份服务单元
 │       ├── mc-backup.timer               # 每日 04:30 备份定时器
@@ -118,11 +124,17 @@ flowchart LR
 │   ├── frp/
 │   │   └── frps.toml.example             # 北京公网端 FRP 服务端模板（强制 TLS）
 │   └── systemd/
-│       └── frps-mc.service               # FRP 服务端单元
+│       └── frps-mc.service               # 北京端 FRP 服务端单元
+├── vps-amsterdam/
+│   ├── frp/
+│   │   └── frps.toml.example             # 阿姆斯特丹 CN2 端 FRP 服务端模板（强制 TLS + 独立 Token）
+│   └── systemd/
+│       └── frps-mc.service               # 阿姆斯特丹端 FRP 服务端单元
 └── scripts/
     ├── download-fabric-and-mods.py       # Fabric 26.4.1 与 Modrinth 自动下载+校验脚本
     ├── configure-dh.py                   # Distant Horizons 3.5.0 资源与带宽限流配置脚本
     ├── deploy-debian-beijing.sh          # 北京端 frps 一键部署脚本
+    ├── deploy-vps-amsterdam.sh           # 阿姆斯特丹 CN2 端 frps 一键部署脚本
     ├── deploy-debian-x86.sh              # debian-x86 端 MC + frpc + 备份一键部署脚本
     ├── deploy-ups-nut.sh                 # debian-x86 端 NUT 驱动与 UPS 动态等待优雅关机一键部署脚本
     ├── mc-whitelist                      # Mac/本机通用白名单快速 CLI（远端自动走 SSH 转发）
