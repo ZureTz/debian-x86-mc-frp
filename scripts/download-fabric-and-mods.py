@@ -70,6 +70,8 @@ TARGET_SLUGS = [
     "servux",
     "carpet",
     "syncmatica",
+    # Client modpack hot-update hosting
+    "automodpack",
 ]
 
 

@@ -30,6 +30,8 @@ ITEMS = [
     "EasyAuth",
     "mods/luckperms",
     "syncmatics",
+    "automodpack/credentials",
+    "automodpack/server.toml",
 ]
 
 EXCLUDED_NAMES = {

@@ -457,6 +457,14 @@
       "filename": "syncmatica-fabric-26.4.1-0.3.21.jar",
       "size_bytes": 671174,
       "sha512": "2574724de1484bd0ccc71e187c90eaf43ec51c0a9a7a200bd357eeefbacb19002427d4a27a738d43ca36a5c551739825a1718babe856ecfb5f8a9c60c9d01972"
+    },
+    {
+      "slug": "automodpack",
+      "category": "sync",
+      "side": "both",
+      "filename": "automodpack-5.0.0-rc.12.jar",
+      "size_bytes": 3867926,
+      "sha512": "979d3950d6d7b3fc16ee1072d34602e9064d5d2e33195aa9acf9d5cc01e3b1649cedeecab2e5cee47703b2c0f761e53e8ca1dc17e750b972791dd5beb0a209ef"
     }
   ]
 }

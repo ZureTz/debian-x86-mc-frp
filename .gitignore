@@ -4,6 +4,9 @@
 *.secret
 *.key
 debian-x86/mc/server.properties
+debian-x86/mc/automodpack/credentials/
+debian-x86/mc/automodpack/server/
+debian-x86/mc/automodpack/host-modpack/
 debian-x86/frp/frpc.toml
 debian-beijing/frp/frps.toml
 

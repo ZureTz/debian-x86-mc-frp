@@ -1,0 +1,126 @@
+modpack-host = true
+generate-modpack-on-start = true
+require-automodpack = false
+self-updater = false
+advertise-versions-to-sync = true
+auto-prune-storage = true
+auto-prune-days = 30
+
+[modpack]
+name = "Beijing Survival 26.4.1"
+auto-exclude-server-side-mods = "METADATA"
+exclude = ["**/.*", "**/.*/**", "**/*.{tmp,disabled,bak}", "kubejs/server_scripts/**"]
+editable = ["options.txt", "config/**", "schematics/**", "shaderpacks/*.txt"]
+
+[categories.graphics]
+name = "画面与性能"
+pick = "ANY"
+
+[categories.gameplay]
+name = "玩法与辅助"
+pick = "ANY"
+
+[categories.controls]
+name = "操控与外设"
+pick = "ANY"
+
+[groups.main]
+name = "核心联机必装"
+description = "全服一致的基础库、家具建筑、简单存储、地图共享与生电联机前置"
+from-server = [
+    "mods/fabric-api-*.jar",
+    "mods/fabric-language-kotlin-*.jar",
+    "mods/cloth-config-fabric-*.jar",
+    "mods/puzzleslib-*.jar",
+    "mods/forgeconfigapiport-*.jar",
+    "mods/balm-fabric-*.jar",
+    "mods/collective-*.jar",
+    "mods/PrickleMC-fabric-*.jar",
+    "mods/easyanvils-*.jar",
+    "mods/easymagic-*.jar",
+    "mods/bettertridents-*.jar",
+    "mods/FriendlyFire-fabric-*.jar",
+    "mods/beautify-*.jar",
+    "mods/SkniroFurniture-*.jar",
+    "mods/nightlights-fabric-*.jar",
+    "mods/visualworkbench-*.jar",
+    "mods/diagonalfences-*.jar",
+    "mods/diagonalwalls-*.jar",
+    "mods/diagonalwindows-*.jar",
+    "mods/toms_storage_fabric-*.jar",
+    "mods/weaponmaster-fabric-*.jar",
+    "mods/BetterThanMending-*.jar",
+    "mods/grind-enchantments-*.jar",
+    "mods/BowInfinityFix-*.jar",
+    "mods/passiveshield-*.jar",
+    "mods/universalenchants-*.jar",
+    "mods/sit-anywhere!-*.jar",
+    "mods/kleeslabs-fabric-*.jar",
+    "mods/fabric-carpet-*.jar",
+    "mods/syncmatica-fabric-*.jar",
+    "mods/block-tool-tags-fix-*.jar",
+    "mods/ferritecore-*.jar",
+    "mods/appleskin-fabric-*.jar",
+    "mods/xaerominimap-fabric-*.jar",
+    "mods/xaeroworldmap-fabric-*.jar",
+    "mods/server_waypoint-*.jar",
+    "mods/mapsyncer-*.jar",
+]
+selection = "REQUIRED"
+
+[groups.performance]
+name = "性能优化 (Sodium)"
+description = "Sodium + 渲染/实体剔除优化 + 后台降帧 + 视频设置中文补全"
+category = "graphics"
+selection = "RECOMMENDED"
+
+[groups.visuals]
+name = "画质与远景 (DH + PBR + 树叶)"
+description = "Distant Horizons 超远视距 + 动态光源 + 连接材质 + SPBR 法线高光 + 蓬松树叶（低配机可取消）"
+category = "graphics"
+from-server = ["mods/DistantHorizons-*.jar"]
+selection = "RECOMMENDED"
+
+[groups.shaders]
+name = "光影支持 (Iris)"
+description = "Iris 光影引擎 + Complementary Reimagined / Mellow 预调光影包（默认关闭，游戏内按 K 随时开关）"
+category = "graphics"
+requires = ["performance"]
+selection = "RECOMMENDED"
+
+[groups.qol]
+name = "生存辅助与生电工具"
+description = "Jade / REI / 一键整理 / 聊天头像 / 放大镜 / 穿草砍怪 / 动态准星 / Litematica / MiniHUD / Tweakeroo"
+category = "gameplay"
+selection = "RECOMMENDED"
+
+[groups.controller]
+name = "手柄深度适配 (Controlify)"
+description = "完整主机级手柄操控、武器轮盘、全界面按键图标提示与生电手柄面板（纯键鼠零干扰，亦可取消）"
+category = "controls"
+selection = "RECOMMENDED"
+
+[network]
+connection-mode = "HOLEPUNCH"
+bind-address = ""
+bind-port = -1
+advertised-host = ""
+advertised-port = -1
+disable-internal-tls = false
+accept-proxy-protocol = false
+bandwidth-limit = 20
+fallback-downloads = true
+
+[secrets]
+validate = true
+lifetime-hours = 336
+
+[nag]
+enabled = true
+message = "服务器已启用自动热更新！请更新至群内 v2.0.0 最终底座整合包（或安装 AutoModpack 5）"
+clickable-message = "点击前往下载 AutoModpack"
+clickable-link = "https://modrinth.com/mod/automodpack"
+
+[export-http]
+directory = ""
+include-all = false
