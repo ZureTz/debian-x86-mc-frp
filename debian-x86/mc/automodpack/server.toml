@@ -75,8 +75,14 @@ category = "graphics"
 selection = "RECOMMENDED"
 
 [groups.visuals]
-name = "画质与远景 (DH + PBR + 树叶)"
-description = "Distant Horizons 超远视距 + 动态光源 + 连接材质 + SPBR 法线高光 + 蓬松树叶（低配机可取消）"
+name = "画质与材质 (动态光源 + PBR + 树叶)"
+description = "动态光源 + 连接材质 + SPBR 法线高光 + 蓬松树叶（低配机可取消）"
+category = "graphics"
+selection = "RECOMMENDED"
+
+[groups.distant-horizons]
+name = "遥远地平线 (Distant Horizons)"
+description = "超远视距 LOD 渲染（默认启用，低配机或与其他渲染 Mod 冲突时可单独取消）"
 category = "graphics"
 from-server = ["mods/DistantHorizons-*.jar"]
 selection = "RECOMMENDED"
@@ -90,7 +96,13 @@ selection = "RECOMMENDED"
 
 [groups.qol]
 name = "生存辅助与生电工具"
-description = "Jade / REI / 一键整理 / 聊天头像 / 放大镜 / 穿草砍怪 / 动态准星 / Litematica / MiniHUD / Tweakeroo"
+description = "Jade / REI / 一键整理 / 聊天头像 / 放大镜 / 穿草砍怪 / Litematica / MiniHUD / Tweakeroo"
+category = "gameplay"
+selection = "RECOMMENDED"
+
+[groups.crosshair]
+name = "动态准星 (Dynamic Crosshair)"
+description = "按手持工具/目标自动切换形态的动态准星 + 黑边资源包（与个人准星/HUD Mod 冲突时可单独取消）"
 category = "gameplay"
 selection = "RECOMMENDED"
 
