@@ -35,10 +35,10 @@ flowchart LR
    - `white-list=true` + `enforce-whitelist=true` + `online-mode=true`（由 `EasyAuth 3.5.3` 接管混合登录：`premium-auto-login=true`、`offline-by-default=false`、`forced-offline-uuid=true`）。
    - 正版玩家通过真实 Mojang `hasJoined` 加密校验后直接免注册免 `/login` 进服，并通过 `forced-offline-uuid=true` 映射回既有离线 UUID（全服存档、白名单、OP、LuckPerms、皮肤、宠物与墓碑 100% 无损保留）；ID 一旦被正版玩家认领即永久标记 `onlineAccount=TRUE`，后续在握手层强制要求 Mojang 验证、彻底禁止离线账号密码登录，仅可通过管理员命令 `/auth markAsOffline <玩家名>` 手动覆写。离线玩家仍正常走 EasyAuth 密码认证。
    - 针对 FRP 本地回环共享来源 IP（`127.0.0.1`），专门设置 `session-timeout=-1` 禁用同 IP 自动免密会话，彻底杜绝会话串号；同时关闭 `enforce-secure-profile=false` 兼容离线登录与强制离线 UUID。
-   - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（`1.2.0`，源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载）：
+   - 通过自研纯服务端伴侣 Mod **`EasyAuth Trusted Subnets`**（`1.2.1`，源码见 `custom-mods/easyauth-trusted-subnets/`，配置见 `config/easyauth-trusted-subnets.properties`，支持改配置免重启热加载）：
      - 直连 `100.64.0.0/10` / `fd7a:115c:a1e0::/48`（Tailscale）与 `192.168.32.0/24`（本地局域网）的离线玩家自动免密登录；代码层硬性拒绝 `127.0.0.0/8` 与 `::1`，确保经由 FRP 公网入口进服的离线玩家始终强制密码验证；
      - 针对精确类名 `carpet.patches.EntityPlayerMPFake` 在 `JOIN` 前置阶段预加载 LuckPerms 用户并确认跳过 EasyAuth，保证 Carpet 假人不被 LuckPerms/EasyAuth 拦截；
-     - 通过 `ServerLoginPacketListenerImplMixin` 监控 `UNKNOWN -> TRUE` 临时正版认领，若客户端未通过 Mojang `hasJoined` 或未过白名单即在登录阶段断开，自动回滚为 `UNKNOWN` 防止伪造 UUID 误锁；正版验证通过进入配置/游戏阶段后永久确认锁定并自动清空 `easyauth.db` 残留的旧离线密码哈希。
+     - 通过 `ServerLoginPacketListenerImplMixin` 监控 `UNKNOWN -> TRUE` 临时正版认领，若客户端未通过 Mojang `hasJoined` 或未过白名单即在登录阶段断开，自动回滚为 `UNKNOWN` 防止伪造 UUID 误锁；正版验证通过进入配置/游戏阶段后永久确认锁定并自动清空 `easyauth.db` 残留的旧离线密码哈希；并在 Mojang `hasJoined` 成功后的 `applyConnectionEncryption` 入口提前应用 `forced-offline-uuid=true` 映射，修复 EasyAuth 3.5.3 在 MC 26.4.1 下替换过晚导致 AutoModpack 与原版白名单用正版 UUID 误拒玩家的问题。
 5. **软硬件双层断电防护（USB UPS 动态等待优雅关机 + 30 分钟智能增量快照 + 启动前坏档自检）与每日热备份/凌晨预生成**：
    - **USB UPS 实时数据驱动优雅关服与关机（NUT `nutdrv_qx` + `mc-ups-guard.service`）**：针对 `0665:5161`（Voltronic-QS 协议）USB UPS，通过 NUT 仅绑定回环 `127.0.0.1:3493` / `::1:3493`（零端口暴露，可供同机 Home Assistant 读取）；市电中断（`OB`）10 秒消抖后立即先行执行 RCON `save-all flush` 并通知在线玩家，随后根据实时 `ups.load`、`battery.charge`、`battery.voltage`、`battery.runtime` 动态计算等待时长（`45s ~ 480s`，N100 日常 `~13%` 负载满电等待 8 分钟，高负载自动缩短），中途来电（`OL`）自动取消倒计时；若超时仍未来电或触及任一实时安全底线（电压 `<= 11.40V`、电量 `<= 35%`、预估剩余续航 `<= 180s` 或硬件 `LB` 低电告警），先完整优雅停止 `mc-server.service`（`save-all flush` + `stop` + `sync`），再通过 `upsmon -c fsd` 执行系统关机与 UPS `shutdown.return`（来电自动恢复供电唤醒，设 `POWEROFF_WAIT=90s` 防关机临界来电卡死）。
    - **30 分钟硬链接增量快照（`mc-snapshot.timer`，每小时 `:15` / `:45` 错峰运行）**：仅在有玩家在线或自上次快照后发生玩家活动时触发（无人时不空写 SSD）；执行 RCON `save-off` → `save-all flush` → 对未变动区块硬链接复用、仅复制变动文件、对 SQLite 使用热备份 API → `save-on`，秒级完成并滚动保留最近 **48 份**，配合 `mc-snapshot list / now / restore` 一键回滚。
@@ -166,7 +166,7 @@ flowchart LR
 | 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果） |
 | 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突；客户端可配自研 `xaero-default-server-waypoint` 实现按 `B`/地图默认新建标点即全服同步）；全服已探索大地图区域每日 `05:30` 单线程定时增量更新 + 进服自动同步（在线零周期弹窗打扰，512 KB/s 限速防晚高峰抢带宽） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
-| 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.1.0` | 公网 FRP 离线服强制密码登录（`/register`、`/login`）；直连 Tailscale（`100.64.0.0/10`、`fd7a:115c:a1e0::/48`）与局域网（`192.168.32.0/24`）自动免密登录，硬拒绝回环 `127.0.0.1`；并为 Carpet 假人预加载 LuckPerms 权限防踢出 |
+| 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.2.1` | 混合正版自动免密登录 + 正版认领永久锁定（禁止离线密码登录，可由 `/auth markAsOffline` 覆写）+ 离线账号公网强制密码登录；直连 Tailscale / 局域网自动免密（硬拒绝 `127.0.0.1`）；修复 MC 26.4.1 `forced-offline-uuid` 替换过晚与 Carpet 假人 LuckPerms 预加载 |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
 | 皮肤管理 | **SkinRestorer** | `2.11.1+26.4-fabric` | 纯服务端换肤（优先拉取正版皮肤与披风，非正版回退经典 Steve，支持 `/skin set web` 自定义 PNG 与 `/skin set mojang`） |
 | 安全审计 | **Ledger** | `1.3.26` | 方块/容器操作记录与回滚 |
@@ -200,7 +200,7 @@ flowchart LR
 完整编译说明与设计细节请参阅 [`custom-mods/README.md`](custom-mods/README.md)。部署时请严格按端侧区分：
 
 - **仅部署到服务端（1 个）**：
-  - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.2.0`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证）、Carpet 假人（`EntityPlayerMPFake`）LuckPerms 预加载，以及 EasyAuth 混合正版认领防伪造 UUID 误锁回滚与旧离线密码清理。
+  - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.2.1`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证）、Carpet 假人（`EntityPlayerMPFake`）LuckPerms 预加载、EasyAuth 混合正版认领防伪造 UUID 误锁回滚与旧离线密码清理，以及修复 MC 26.4.1 下 `forced-offline-uuid=true` 替换过晚问题。
 - **服务端 + 客户端双端均需安装（1 个）**：
   - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
 - **仅打包进客户端整合包（4 个，服务端严禁安装）**：

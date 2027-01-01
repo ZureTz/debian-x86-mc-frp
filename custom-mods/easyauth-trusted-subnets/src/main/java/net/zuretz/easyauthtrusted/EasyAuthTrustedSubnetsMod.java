@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.resources.Identifier;
@@ -38,6 +39,10 @@ import xyz.nikitacartes.easyauth.utils.PlayersCache;
  *    - Clears any legacy offline password hash in EasyAuth's DB once a Mojang-verified premium
  *      player passes login / enters PLAY so the ID is cleanly premium-locked until an admin
  *      manually overrides it with {@code /auth markAsOffline <player>}.
+ *    - Applies {@code forced-offline-uuid=true} early at {@code applyConnectionEncryption} head
+ *      (after Mojang {@code hasJoined} succeeds and before {@code State.VERIFYING}), fixing
+ *      EasyAuth 3.5.3's late {@code QUERY_START} swap on MC 26.4.1 so AutoModpack and vanilla
+ *      whitelist/playerdata all consistently see the player's offline UUID.
  */
 public final class EasyAuthTrustedSubnetsMod implements DedicatedServerModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("easyauth-trusted-subnets");
@@ -96,6 +101,29 @@ public final class EasyAuthTrustedSubnetsMod implements DedicatedServerModInitia
         } catch (Throwable t) {
             LOGGER.warn("[EasyAuthTrustedSubnets] Error tracking post-hello state: {}", t.toString());
         }
+    }
+
+    public static GameProfile maybeForceOfflineProfile(GameProfile profile) {
+        if (profile == null) {
+            return null;
+        }
+        try {
+            if (EasyAuth.extendedConfig != null && EasyAuth.extendedConfig.forcedOfflineUuid) {
+                String name = profile.name();
+                if (name != null && !name.isEmpty()) {
+                    GameProfile offline = UUIDUtil.createOfflineProfile(name);
+                    if (offline != null && offline.id() != null && !offline.id().equals(profile.id())) {
+                        LOGGER.info(
+                                "[EasyAuthTrustedSubnets] Mapped Mojang-verified {} ({}) to offline UUID {} before login verification.",
+                                name, profile.id(), offline.id());
+                    }
+                    return offline != null ? offline : profile;
+                }
+            }
+        } catch (Throwable t) {
+            LOGGER.warn("[EasyAuthTrustedSubnets] Failed to map offline profile early: {}", t.toString());
+        }
+        return profile;
     }
 
     private static void rollbackProvisionalClaim(String username) {

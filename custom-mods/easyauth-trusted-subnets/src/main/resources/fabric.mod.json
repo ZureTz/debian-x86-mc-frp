@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "easyauth-trusted-subnets",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "EasyAuth Trusted Subnets",
-  "description": "Auto-authenticates EasyAuth offline players from trusted LAN/Tailscale CIDR subnets (strictly rejecting loopback/FRP), preloads LuckPerms/EasyAuth compatibility for Carpet fake players, and hardens EasyAuth Mojang premium claim locking (rolling back unverified claims and clearing legacy offline passwords).",
+  "description": "Auto-authenticates EasyAuth offline players from trusted LAN/Tailscale CIDR subnets (strictly rejecting loopback/FRP), preloads LuckPerms/EasyAuth compatibility for Carpet fake players, hardens EasyAuth Mojang premium claim locking, and fixes EasyAuth 3.5.3 forced-offline-uuid timing on MC 26.4.1 for AutoModpack & vanilla whitelist.",
   "authors": ["ZureTz"],
   "license": "MIT",
   "environment": "server",

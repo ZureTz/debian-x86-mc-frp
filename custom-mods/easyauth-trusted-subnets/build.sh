@@ -6,7 +6,7 @@ OUT_DIR="${SCRIPT_DIR}/build"
 STUB_CLASSES="${OUT_DIR}/stubs"
 MAIN_CLASSES="${OUT_DIR}/classes"
 TEST_CLASSES="${OUT_DIR}/test-classes"
-JAR_PATH="${OUT_DIR}/easyauth-trusted-subnets-1.2.0.jar"
+JAR_PATH="${OUT_DIR}/easyauth-trusted-subnets-1.2.1.jar"
 
 JAVAC_BIN="${JAVAC_BIN:-}"
 JAVA_BIN="${JAVA_BIN:-}"
