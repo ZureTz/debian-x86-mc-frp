@@ -75,8 +75,8 @@ category = "graphics"
 selection = "RECOMMENDED"
 
 [groups.visuals]
-name = "画质与材质 (动态光源 + PBR + 树叶)"
-description = "动态光源 + 连接材质 + SPBR 法线高光 + 蓬松树叶（低配机可取消）"
+name = "画质与材质 (动态光源 + PBR + 树叶 + 3D 皮肤)"
+description = "动态光源 + 连接材质 + SPBR 法线高光 + 蓬松树叶 + 3D 立体皮肤层（低配机可取消）"
 category = "graphics"
 selection = "RECOMMENDED"
 
