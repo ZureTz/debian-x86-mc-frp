@@ -1,4 +1,4 @@
-# Controller QoL Compat (`controller_qol_compat` 1.6.0)
+# Controller QoL Compat (`controller_qol_compat` 1.6.1)
 
 - **运行端（Side）**：**纯客户端（`environment: "client"` — 仅放入客户端整合包 `mods/`，服务端请勿安装）**
 - **前置依赖**：`Minecraft 26.4.1` + `Fabric Loader >= 0.20.0` + `Fabric API` + `Controlify`
@@ -23,7 +23,7 @@
 
 5. **生电模组（Litematica / Syncmatica / MiniHUD / Tweakeroo）全套手柄深度适配与自愈修复**：
    - **MaLiLib 全家族屏幕原生手柄支持**：为 Litematica、Syncmatica、MiniHUD、Tweakeroo 全部 `GuiBase / GuiListBase / GuiConfigsBase` 界面提供虚拟鼠标自动启用、右摇杆丝滑滚动、`LT/RT` 翻页、`LB/RB` 切换配置标签页、`X` 模拟右键切开关/枚举、`A` 点击或编辑文本框自动拉起屏幕虚拟键盘与手机局域网网页同步输入，并在界面标签页及底角动态渲染手柄按键提示。
-   - **「生电快捷中控台」与游戏内扳机桥接**：在 `Controlify` 轮盘菜单（`D-Pad ↓`）新增「生电中控台」，免记组合键一键开关投影渲染、轻松放置（Easy Place）、木棍选区工具、切换分层与层高、沿视线微调投影、打开 Syncmatica 共享列表以及 MiniHUD 常用覆盖层（光照/刷怪球/区块边界/史莱姆区块/结构边界）；同时桥接 `LT / RT` 扳机至 Easy Place 与木棍选点1/2，并仅在启用时于右下角显示精简状态条。
+   - **「生电快捷中控台」与游戏内扳机桥接**：在 `Controlify` 轮盘菜单（`D-Pad ↓`）新增「生电中控台」，免记组合键一键开关投影渲染、轻松放置（Easy Place）、木棍选区工具、切换分层与层高、沿视线微调投影、打开 Syncmatica 共享列表以及 MiniHUD 常用覆盖层（光照/刷怪球/区块边界/史莱姆区块/结构边界）；同时桥接 `LT / RT` 扳机至 Easy Place（支持 Servux V3 协议状态显示、防快速轻点丢失、防原版右键漏触发与按住静音连放）与木棍选点 1/2，并仅在启用时于右下角显示精简状态条。
    - **Syncmatica 0.3.21 首次进服断连自愈**：客户端启动时自动预建 `schematics/sync/` 多级目录，规避上游 `Files.createDirectory` 在全新实例首次连接开启 Syncmatica 的服务器时抛出 `NoSuchFileException` 导致被踢出的问题。
 
 ## 本地编译与测试

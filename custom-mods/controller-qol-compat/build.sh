@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Portable build script for Controller QoL Compat 1.6.0 (Client-Only, Minecraft 26.4.1 / Java 25).
+# Portable build script for Controller QoL Compat 1.6.1 (Client-Only, Minecraft 26.4.1 / Java 25).
 # Modes:
 #   1) ./build.sh --test-only
 #      Compiles & runs pure-Java unit tests with ZERO external Minecraft/mod JARs.
 #   2) MC_CLASSPATH="/path/to/mc_libs/*:/path/to/mods/*" ./build.sh
 #      OR MC_GAME_DIR="/path/to/instance/minecraft" MC_LIBRARIES_DIR="/path/to/launcher/libraries" ./build.sh
-#      Automatically extracts nested Fabric META-INF/jars/*.jar, runs all unit tests, and builds controller-qol-compat-1.6.0.jar.
+#      Automatically extracts nested Fabric META-INF/jars/*.jar, runs all unit tests, and builds controller-qol-compat-1.6.1.jar.
 
 MOD_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${MOD_ROOT}/build"
 MAIN_CLASSES="${BUILD_DIR}/main-classes"
 TEST_CLASSES="${BUILD_DIR}/test-classes"
 NESTED_JARS="${BUILD_DIR}/nested-jars"
-JAR_PATH="${BUILD_DIR}/controller-qol-compat-1.6.0.jar"
+JAR_PATH="${BUILD_DIR}/controller-qol-compat-1.6.1.jar"
 
 JAVAC_BIN="${JAVAC_BIN:-}"
 if [ -z "${JAVAC_BIN}" ]; then

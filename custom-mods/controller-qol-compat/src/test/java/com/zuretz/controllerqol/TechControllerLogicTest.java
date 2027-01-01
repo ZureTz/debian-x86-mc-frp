@@ -67,30 +67,57 @@ public final class TechControllerLogicTest {
     private static void testTriggerBridgeState() {
         TechControllerLogic.TriggerBridgeState gate = new TechControllerLogic.TriggerBridgeState();
 
-        // Rising edge on LT
-        var d1 = gate.update(true, true, false, false, true);
+        // 1) Normal rising edge + hold on LT, with vanilla suppression active on cooldown ticks
+        var d1 = gate.update(true, true, true, true, false, false, false, false, false, false, true);
         assertTrue(d1.fireUsePress() && !d1.fireEasyPlaceHold(), "LT rising edge fires press once");
+        gate.markUseIntercepted();
+        assertTrue(gate.shouldSuppressVanillaUse(), "vanilla use suppressed after interception");
 
-        // Next tick while held -> cooldown
-        var d2 = gate.update(true, true, false, false, true);
+        // Next tick while held -> cooldown, NO fire, MUST still suppress vanilla use leak!
+        var d2 = gate.update(true, true, false, true, false, false, false, false, false, false, true);
         assertTrue(!d2.fireUsePress() && !d2.fireEasyPlaceHold(), "cooldown tick 1");
+        assertTrue(gate.shouldSuppressVanillaUse(), "vanilla use stays suppressed on cooldown tick");
 
         // Next tick while held -> fires continuous easy place
-        var d3 = gate.update(true, true, false, false, true);
+        var d3 = gate.update(true, true, false, true, false, false, false, false, false, false, true);
         assertTrue(!d3.fireUsePress() && d3.fireEasyPlaceHold(), "hold fires continuous easy place");
+        assertTrue(gate.shouldSuppressVanillaUse(), "vanilla use stays suppressed during hold");
 
-        // If hold is NOT allowed -> never fires hold
-        var d4 = gate.update(true, true, false, false, false);
-        var d5 = gate.update(true, true, false, false, false);
+        // If hold is NOT allowed -> never fires hold, still suppresses vanilla leak while held
+        var d4 = gate.update(true, true, false, true, false, false, false, false, false, false, false);
+        var d5 = gate.update(true, true, false, true, false, false, false, false, false, false, false);
         assertTrue(!d4.fireEasyPlaceHold() && !d5.fireEasyPlaceHold(), "no hold when disabled");
+        assertTrue(gate.shouldSuppressVanillaUse(), "vanilla use still suppressed while held even if hold repeat disabled");
 
-        // Screen opens while LT still held -> suppresses until release after returning to world
-        var dScreen = gate.update(false, true, false, false, true);
+        // Full release clears interception cleanly
+        gate.update(true, false, false, false, false, false, false, false, false, false, true);
+        assertTrue(!gate.shouldSuppressVanillaUse(), "interception clears on full release");
+
+        // 2) Fast (<50ms) LT tap released BEFORE tick: useHeld=false, usePendingClick=true, useKeyDown=true (100ms pulseHold tail)
+        var dFastTap = gate.update(true, false, true, true, false, false, false, false, false, false, true);
+        assertTrue(dFastTap.fireUsePress() && !dFastTap.fireEasyPlaceHold(), "fast <50ms tap captured via clickCount");
+        gate.markUseIntercepted();
+        // Next tick inside Controlify's 100ms pulseHold tail (useHeld=false, usePendingClick=false, useKeyDown=true):
+        // must NOT fire hold repeat AND must still suppress vanilla leak!
+        var dPulseTail = gate.update(true, false, false, true, false, false, false, false, false, false, true);
+        assertTrue(!dPulseTail.fireUsePress() && !dPulseTail.fireEasyPlaceHold(), "pulseHold tail must not trigger hold repeat");
+        assertTrue(gate.shouldSuppressVanillaUse(), "pulseHold tail keeps suppressing vanilla leak");
+
+        // 3) Rapid second tap arriving inside pulseHold tail (usePendingClick=true while useKeyDown=true)
+        var dRapidTap2 = gate.update(true, false, true, true, false, false, false, false, false, false, true);
+        assertTrue(dRapidTap2.fireUsePress(), "rapid second tap during pulseHold tail fires immediately");
+
+        // After pulseHold expires, clears cleanly
+        gate.update(true, false, false, false, false, false, false, false, false, false, true);
+        assertTrue(!gate.shouldSuppressVanillaUse(), "clears after pulseHold expires");
+
+        // 4) Screen opens while LT still held -> suppresses until full release after returning to world
+        var dScreen = gate.update(false, true, false, true, false, false, false, false, false, false, true);
         assertTrue(!dScreen.fireUsePress() && !dScreen.fireEasyPlaceHold(), "inactive in screen");
-        var dStillHeld = gate.update(true, true, false, false, true);
+        var dStillHeld = gate.update(true, true, false, true, false, false, false, false, false, false, true);
         assertTrue(!dStillHeld.fireUsePress() && !dStillHeld.fireEasyPlaceHold(), "suppressed until LT released");
-        gate.update(true, false, false, false, true); // release
-        var dFresh = gate.update(true, true, false, false, true);
+        gate.update(true, false, false, false, false, false, false, false, false, false, true); // release
+        var dFresh = gate.update(true, true, true, true, false, false, false, false, false, false, true);
         assertTrue(dFresh.fireUsePress(), "fires again after release");
     }
 

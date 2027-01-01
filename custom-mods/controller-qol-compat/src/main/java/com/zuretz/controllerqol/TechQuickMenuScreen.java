@@ -268,8 +268,11 @@ public final class TechQuickMenuScreen extends Screen {
                     "投影渲染: " + statusTag(TechModBridge.isLitematicaRenderingEnabled())));
         }
         if (toggleEasyPlaceBtn != null) {
-            toggleEasyPlaceBtn.setMessage(Component.literal(
-                    "轻松放置: " + statusTag(TechModBridge.isEasyPlaceEnabled())));
+            boolean on = TechModBridge.isEasyPlaceEnabled();
+            String label = on
+                    ? "轻松放置: §a开 §7(" + TechModBridge.getEffectiveEasyPlaceProtocolShortLabel() + ")"
+                    : "轻松放置: §7关";
+            toggleEasyPlaceBtn.setMessage(Component.literal(label));
         }
         if (layerModeBtn != null) {
             layerModeBtn.setMessage(Component.literal("层: " + TechModBridge.getLayerSummary()));
@@ -338,8 +341,12 @@ public final class TechQuickMenuScreen extends Screen {
                 this.panelTop + 4,
                 0xFFFFFFFF);
 
+        boolean easyOn = TechModBridge.isEasyPlaceEnabled();
+        String easySummary = easyOn
+                ? "§a开 §7[" + TechModBridge.getEffectiveEasyPlaceProtocolShortLabel() + "]"
+                : "§7关";
         String summary = "§7层: §f" + TechModBridge.getLayerSummary()
-                + "  §7|  轻松放置: " + statusTag(TechModBridge.isEasyPlaceEnabled())
+                + "  §7|  轻松放置: " + easySummary
                 + "  §7|  MiniHUD: " + statusTag(TechModBridge.isMiniHudMainEnabled());
         graphics.centeredText(this.font, Component.literal(summary), this.panelLeft + PANEL_W / 2, this.panelTop + 16, 0xFFCCCCCC);
 

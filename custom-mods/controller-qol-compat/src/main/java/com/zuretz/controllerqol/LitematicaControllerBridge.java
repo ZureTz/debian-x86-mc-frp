@@ -8,6 +8,7 @@ import dev.isxander.controlify.api.gui.font.ActionGlyphs;
 import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
+import java.lang.reflect.Field;
 import java.util.Optional;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -28,9 +29,13 @@ import net.minecraft.network.chat.MutableComponent;
 final class LitematicaControllerBridge {
     private static final int PILL_BG = 0xA810141C;
     private static final int PILL_BORDER_EASY = 0xFF55E080;
+    private static final int PILL_BORDER_EASY_WARN = 0xFFE8B84B;
     private static final int PILL_BORDER_TOOL = 0xFF55C8FF;
     private static final TechControllerLogic.TriggerBridgeState TRIGGER_GATE =
             new TechControllerLogic.TriggerBridgeState();
+    private static volatile Field keyMappingClickCountField;
+    private static volatile boolean keyMappingClickCountResolved;
+    private static boolean autoEnabledServuxSyncThisWorld;
 
     private LitematicaControllerBridge() {
     }
@@ -42,6 +47,7 @@ final class LitematicaControllerBridge {
     static void onClientTickStart(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null || !TechModBridge.hasLitematica()) {
             TRIGGER_GATE.resetClean();
+            autoEnabledServuxSyncThisWorld = false;
             return;
         }
         ControlifyApi api = ControlifyApi.get();
@@ -56,47 +62,81 @@ final class LitematicaControllerBridge {
         }
         Controller controller = opt.get();
         boolean inWorldNoScreen = MinecraftUtil.getScreen() == null && !HudHotbarWheelManager.isWheelOpen();
-        boolean useActive = isActionActive(ControlifyActions.USE, controller);
-        boolean attackActive = isActionActive(ControlifyActions.ATTACK, controller);
-        boolean pickActive = isActionActive(ControlifyActions.PICK_BLOCK, controller);
+        boolean useHeld = isActionActive(ControlifyActions.USE, controller);
+        boolean usePendingClick = getPendingClickCount(mc.options.keyUse) > 0;
+        boolean useKeyDown = mc.options.keyUse.isDown();
+        boolean attackHeld = isActionActive(ControlifyActions.ATTACK, controller);
+        boolean attackPendingClick = getPendingClickCount(mc.options.keyAttack) > 0;
+        boolean attackKeyDown = mc.options.keyAttack.isDown();
+        boolean pickHeld = isActionActive(ControlifyActions.PICK_BLOCK, controller);
+        boolean pickPendingClick = getPendingClickCount(mc.options.keyPickItem) > 0;
+        boolean pickKeyDown = mc.options.keyPickItem.isDown();
 
         boolean holdingTool = inWorldNoScreen && TechModBridge.isHoldingLitematicaTool(mc);
-        boolean easyPlaceMode = inWorldNoScreen && !holdingTool
+        boolean easyPlaceActive = inWorldNoScreen && !holdingTool
                 && TechModBridge.isEasyPlaceEnabled()
                 && !TechModBridge.isRebuildToolMode();
+        if (easyPlaceActive && !autoEnabledServuxSyncThisWorld && !mc.isLocalServer()) {
+            autoEnabledServuxSyncThisWorld = true;
+            TechModBridge.ensureServuxEntityDataSyncEnabled(mc);
+        }
+        // Never interrupt active vanilla item usage (eating food, drinking potion, raising shield)
+        boolean easyPlaceMode = easyPlaceActive
+                && (!mc.player.isUsingItem() || TRIGGER_GATE.shouldSuppressVanillaUse());
         boolean easyHoldAllowed = easyPlaceMode && TechModBridge.isEasyPlaceHoldEnabled();
 
         if (!holdingTool && !easyPlaceMode) {
-            TRIGGER_GATE.update(inWorldNoScreen, useActive, attackActive, pickActive, false);
+            TRIGGER_GATE.update(
+                    inWorldNoScreen,
+                    useHeld, usePendingClick, useKeyDown,
+                    attackHeld, attackPendingClick, attackKeyDown,
+                    pickHeld, pickPendingClick, pickKeyDown,
+                    false);
             return;
         }
 
         TechControllerLogic.TriggerBridgeState.TickDecision decision = TRIGGER_GATE.update(
-                inWorldNoScreen, useActive, attackActive, pickActive, easyHoldAllowed);
+                inWorldNoScreen,
+                useHeld, usePendingClick, useKeyDown,
+                attackHeld, attackPendingClick, attackKeyDown,
+                pickHeld, pickPendingClick, pickKeyDown,
+                easyHoldAllowed);
 
         if (holdingTool) {
             if (decision.fireAttackPress()) {
                 if (TechModBridge.triggerLitematicaHotkey("TOOL_PLACE_CORNER_1")) {
-                    drainKeyMapping(mc.options.keyAttack);
+                    TRIGGER_GATE.markAttackIntercepted();
                 }
             }
             if (decision.fireUsePress()) {
                 if (TechModBridge.triggerLitematicaHotkey("TOOL_PLACE_CORNER_2")) {
-                    drainKeyMapping(mc.options.keyUse);
+                    TRIGGER_GATE.markUseIntercepted();
                 }
             }
             if (decision.firePickPress()) {
                 if (TechModBridge.triggerLitematicaHotkey("TOOL_SELECT_ELEMENTS")) {
-                    drainKeyMapping(mc.options.keyPickItem);
+                    TRIGGER_GATE.markPickIntercepted();
                 }
+            }
+            if (TRIGGER_GATE.shouldSuppressVanillaAttack()) {
+                drainKeyMapping(mc.options.keyAttack);
+            }
+            if (TRIGGER_GATE.shouldSuppressVanillaUse()) {
+                drainKeyMapping(mc.options.keyUse);
+            }
+            if (TRIGGER_GATE.shouldSuppressVanillaPick()) {
+                drainKeyMapping(mc.options.keyPickItem);
             }
             return;
         }
 
         if (easyPlaceMode && (decision.fireUsePress() || decision.fireEasyPlaceHold())) {
-            if (TechModBridge.triggerEasyPlace(mc)) {
-                drainKeyMapping(mc.options.keyUse);
+            if (TechModBridge.triggerEasyPlace(mc, decision.fireUsePress())) {
+                TRIGGER_GATE.markUseIntercepted();
             }
+        }
+        if (TRIGGER_GATE.shouldSuppressVanillaUse()) {
+            drainKeyMapping(mc.options.keyUse);
         }
     }
 
@@ -203,10 +243,13 @@ final class LitematicaControllerBridge {
                     .append(ActionGlyphs.action(ControlifyActions.USE))
                     .append(Component.literal(" 选点2  §b[木棍:" + TechModBridge.getToolModeDisplayName() + "]"));
         } else {
-            borderColor = PILL_BORDER_EASY;
+            String proto = TechModBridge.getEffectiveEasyPlaceProtocolShortLabel();
+            boolean warnProtocol = !mc.isLocalServer() && "V2".equals(proto);
+            borderColor = warnProtocol ? PILL_BORDER_EASY_WARN : PILL_BORDER_EASY;
+            String colorCode = warnProtocol ? "§e" : "§a";
             text = Component.empty()
                     .append(ActionGlyphs.action(ControlifyActions.USE))
-                    .append(Component.literal(" §a轻松放置 (Easy Place) §7· " + TechModBridge.getLayerSummary()));
+                    .append(Component.literal(" " + colorCode + "轻松放置 (" + proto + ") §7· " + TechModBridge.getLayerSummary()));
         }
 
         int tw = font.width(text);
@@ -247,6 +290,35 @@ final class LitematicaControllerBridge {
         }
         Action action = accessor.onOrNull(controller);
         return action != null && action.pulse().consumeAllPulses();
+    }
+
+    private static int getPendingClickCount(KeyMapping mapping) {
+        if (mapping == null) {
+            return 0;
+        }
+        Field f = resolveKeyMappingClickCountField();
+        if (f == null) {
+            return 0;
+        }
+        try {
+            return f.getInt(mapping);
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
+    private static Field resolveKeyMappingClickCountField() {
+        if (!keyMappingClickCountResolved) {
+            keyMappingClickCountResolved = true;
+            try {
+                Field f = KeyMapping.class.getDeclaredField("clickCount");
+                f.setAccessible(true);
+                keyMappingClickCountField = f;
+            } catch (Throwable ignored) {
+                keyMappingClickCountField = null;
+            }
+        }
+        return keyMappingClickCountField;
     }
 
     private static void drainKeyMapping(KeyMapping mapping) {

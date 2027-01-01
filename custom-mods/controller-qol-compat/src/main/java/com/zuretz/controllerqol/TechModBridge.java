@@ -16,6 +16,9 @@ import net.minecraft.world.entity.player.Player;
  * dependency on those optional mods and zero Mixins.
  */
 final class TechModBridge {
+    private static volatile Method worldUtilsDoEasyPlaceMethod;
+    private static volatile boolean worldUtilsDoEasyPlaceResolved;
+
     private TechModBridge() {
     }
 
@@ -67,9 +70,72 @@ final class TechModBridge {
         return getBooleanConfig("fi.dy.masa.litematica.config.Configs$Generic", "EASY_PLACE_MODE");
     }
 
+    static boolean isEntityDataSyncEnabled() {
+        return getBooleanConfig("fi.dy.masa.litematica.config.Configs$Generic", "ENTITY_DATA_SYNC");
+    }
+
+    /**
+     * Ensures Litematica's entityDataSync is enabled on multiplayer servers so EntityDataManager
+     * handshakes Servux and PlacementHandler's "auto" mode negotiates V3 instead of falling back
+     * to Carpet V2 (which Servux does not decode).
+     */
+    static boolean ensureServuxEntityDataSyncEnabled(Minecraft mc) {
+        if (!hasLitematica() || mc == null || mc.level == null || mc.isLocalServer()) {
+            return false;
+        }
+        if (isEntityDataSyncEnabled()) {
+            return false;
+        }
+        try {
+            Class<?> cls = Class.forName("fi.dy.masa.litematica.config.Configs$Generic");
+            Object cfg = cls.getField("ENTITY_DATA_SYNC").get(null);
+            if (cfg == null) {
+                return false;
+            }
+            cfg.getClass().getMethod("setBooleanValue", boolean.class).invoke(cfg, true);
+            notifyConfigChanged("litematica");
+            return true;
+        } catch (Throwable e) {
+            ControllerQolEntrypoint.LOGGER.warn("Failed to enable Litematica ENTITY_DATA_SYNC for Servux V3", e);
+            return false;
+        }
+    }
+
+    static String getEffectiveEasyPlaceProtocol() {
+        if (!hasLitematica()) {
+            return "-";
+        }
+        try {
+            Object protocol = invokeStatic("fi.dy.masa.litematica.util.PlacementHandler", "getEffectiveProtocolVersion");
+            return protocol != null ? protocol.toString() : "-";
+        } catch (Throwable ignored) {
+            return "-";
+        }
+    }
+
+    static String getEffectiveEasyPlaceProtocolShortLabel() {
+        return switch (getEffectiveEasyPlaceProtocol()) {
+            case "V3" -> "V3";
+            case "V2" -> "V2";
+            case "SLAB_ONLY" -> "Slab";
+            case "NONE" -> "无";
+            default -> "-";
+        };
+    }
+
     static boolean toggleEasyPlace() {
         boolean v = toggleBooleanConfig("fi.dy.masa.litematica.config.Configs$Generic", "EASY_PLACE_MODE", "litematica");
-        showOverlayToast(v ? "§a[Litematica] 轻松放置 (Easy Place)：已开启（按 LT 精准放置）" : "§7[Litematica] 轻松放置 (Easy Place)：已关闭");
+        if (v) {
+            boolean enabledSync = ensureServuxEntityDataSyncEnabled(Minecraft.getInstance());
+            if (enabledSync) {
+                showOverlayToast("§a[Litematica] 轻松放置：已开启 §b(已自动启用 Servux V3 同步，按 LT 精准放置)");
+            } else {
+                String proto = getEffectiveEasyPlaceProtocolShortLabel();
+                showOverlayToast("§a[Litematica] 轻松放置 [" + proto + "]：已开启（按 LT 精准放置）");
+            }
+        } else {
+            showOverlayToast("§7[Litematica] 轻松放置 (Easy Place)：已关闭");
+        }
         return v;
     }
 
@@ -257,9 +323,11 @@ final class TechModBridge {
     }
 
     /**
-     * Triggers Litematica Easy Place from a controller LT press/hold, supporting both pre-rewrite and post-rewrite modes.
+     * Triggers Litematica Easy Place from a controller LT press or hold, supporting both pre-rewrite
+     * and post-rewrite modes. On hold-repeat ticks in pre-rewrite mode, invokes doEasyPlaceAction
+     * directly (matching Litematica's own easyPlaceOnUseTick) to avoid spamming fail actionbars.
      */
-    static boolean triggerEasyPlace(Minecraft mc) {
+    static boolean triggerEasyPlace(Minecraft mc, boolean isFirstPress) {
         if (!hasLitematica() || mc == null || mc.player == null || mc.level == null) {
             return false;
         }
@@ -269,9 +337,19 @@ final class TechModBridge {
         try {
             if (isEasyPlacePostRewrite()) {
                 Class<?> epu = Class.forName("fi.dy.masa.litematica.util.EasyPlaceUtils");
+                if (isFirstPress) {
+                    epu.getMethod("setIsFirstClick").invoke(null);
+                }
                 Method handle = epu.getMethod("handleEasyPlaceWithMessage");
                 return Boolean.TRUE.equals(handle.invoke(null));
             } else {
+                if (!isFirstPress) {
+                    Method doAction = resolveWorldUtilsDoEasyPlace();
+                    if (doAction != null) {
+                        Object res = doAction.invoke(null, mc);
+                        return res != null && res != net.minecraft.world.InteractionResult.PASS;
+                    }
+                }
                 Class<?> wu = Class.forName("fi.dy.masa.litematica.util.WorldUtils");
                 Method handle = wu.getMethod("handleEasyPlace", Minecraft.class);
                 return Boolean.TRUE.equals(handle.invoke(null, mc));
@@ -280,6 +358,21 @@ final class TechModBridge {
             ControllerQolEntrypoint.LOGGER.warn("Failed to trigger Litematica Easy Place", e);
             return false;
         }
+    }
+
+    private static Method resolveWorldUtilsDoEasyPlace() {
+        if (!worldUtilsDoEasyPlaceResolved) {
+            worldUtilsDoEasyPlaceResolved = true;
+            try {
+                Class<?> wu = Class.forName("fi.dy.masa.litematica.util.WorldUtils");
+                Method m = wu.getDeclaredMethod("doEasyPlaceAction", Minecraft.class);
+                m.setAccessible(true);
+                worldUtilsDoEasyPlaceMethod = m;
+            } catch (Throwable ignored) {
+                worldUtilsDoEasyPlaceMethod = null;
+            }
+        }
+        return worldUtilsDoEasyPlaceMethod;
     }
 
     static boolean triggerLitematicaHotkey(String hotkeyFieldName) {

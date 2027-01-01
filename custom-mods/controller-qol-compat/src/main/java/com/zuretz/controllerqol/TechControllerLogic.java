@@ -146,30 +146,71 @@ final class TechControllerLogic {
     }
 
     /**
-     * Edge-trigger + hold-repeat gate for bridging controller LT/RT to Litematica Easy Place and Stick Tool.
-     * Ensures zero misfires when a screen closes while LT/RT is still held, and prevents spamming when
-     * hold-to-place is disabled.
+     * Edge-trigger + hold-repeat + vanilla-suppression gate for bridging controller LT/RT to
+     * Litematica Easy Place and Stick Tool.
+     *
+     * Key guarantees:
+     * 1) Captures fast (<50ms) trigger taps queued into KeyMapping.clickCount between 20 TPS ticks,
+     *    even if the trigger was released before START_CLIENT_TICK runs.
+     * 2) Captures rapid double-taps that arrive during Controlify's 100ms pulseHoldUntilNanos window.
+     * 3) Only repeats Easy Place while the physical trigger is actively held (not on pulseHold tail).
+     * 4) Once an LT/RT/Pick press is intercepted by Easy Place or Stick Tool, suppresses vanilla
+     *    KeyMapping leaks across hold-cooldown ticks and Controlify's pulseHold tail until full release.
+     * 5) Zero misfires when a screen closes while LT/RT is still held.
      */
     static final class TriggerBridgeState {
         static final int EASY_PLACE_HOLD_INTERVAL_TICKS = 2;
 
-        private boolean prevUseActive;
-        private boolean prevAttackActive;
-        private boolean prevPickActive;
+        private boolean prevUseHeld;
+        private boolean prevAttackHeld;
+        private boolean prevPickHeld;
         private boolean suppressUntilRelease;
+        private boolean useIntercepted;
+        private boolean attackIntercepted;
+        private boolean pickIntercepted;
         private int easyPlaceHoldCooldownTicks;
 
         void resetAndSuppressUntilRelease() {
             suppressUntilRelease = true;
+            useIntercepted = false;
+            attackIntercepted = false;
+            pickIntercepted = false;
             easyPlaceHoldCooldownTicks = 0;
         }
 
         void resetClean() {
-            prevUseActive = false;
-            prevAttackActive = false;
-            prevPickActive = false;
+            prevUseHeld = false;
+            prevAttackHeld = false;
+            prevPickHeld = false;
             suppressUntilRelease = false;
+            useIntercepted = false;
+            attackIntercepted = false;
+            pickIntercepted = false;
             easyPlaceHoldCooldownTicks = 0;
+        }
+
+        void markUseIntercepted() {
+            useIntercepted = true;
+        }
+
+        void markAttackIntercepted() {
+            attackIntercepted = true;
+        }
+
+        void markPickIntercepted() {
+            pickIntercepted = true;
+        }
+
+        boolean shouldSuppressVanillaUse() {
+            return useIntercepted;
+        }
+
+        boolean shouldSuppressVanillaAttack() {
+            return attackIntercepted;
+        }
+
+        boolean shouldSuppressVanillaPick() {
+            return pickIntercepted;
         }
 
         record TickDecision(
@@ -182,36 +223,56 @@ final class TechControllerLogic {
 
         TickDecision update(
                 boolean controllerInWorld,
-                boolean useActive,
-                boolean attackActive,
-                boolean pickActive,
+                boolean useHeld,
+                boolean usePendingClick,
+                boolean useKeyDown,
+                boolean attackHeld,
+                boolean attackPendingClick,
+                boolean attackKeyDown,
+                boolean pickHeld,
+                boolean pickPendingClick,
+                boolean pickKeyDown,
                 boolean easyPlaceHoldAllowed) {
+            boolean anyUseSignal = useHeld || usePendingClick || useKeyDown;
+            boolean anyAttackSignal = attackHeld || attackPendingClick || attackKeyDown;
+            boolean anyPickSignal = pickHeld || pickPendingClick || pickKeyDown;
+
+            if (!anyUseSignal) {
+                useIntercepted = false;
+            }
+            if (!anyAttackSignal) {
+                attackIntercepted = false;
+            }
+            if (!anyPickSignal) {
+                pickIntercepted = false;
+            }
+
             if (!controllerInWorld) {
                 resetAndSuppressUntilRelease();
-                prevUseActive = useActive;
-                prevAttackActive = attackActive;
-                prevPickActive = pickActive;
+                prevUseHeld = useHeld;
+                prevAttackHeld = attackHeld;
+                prevPickHeld = pickHeld;
                 return TickDecision.NONE;
             }
 
             if (suppressUntilRelease) {
-                if (!useActive && !attackActive && !pickActive) {
+                if (!anyUseSignal && !anyAttackSignal && !anyPickSignal) {
                     suppressUntilRelease = false;
                 }
-                prevUseActive = useActive;
-                prevAttackActive = attackActive;
-                prevPickActive = pickActive;
+                prevUseHeld = useHeld;
+                prevAttackHeld = attackHeld;
+                prevPickHeld = pickHeld;
                 return TickDecision.NONE;
             }
 
-            boolean useRising = useActive && !prevUseActive;
-            boolean attackRising = attackActive && !prevAttackActive;
-            boolean pickRising = pickActive && !prevPickActive;
+            boolean usePress = usePendingClick || (useHeld && !prevUseHeld);
+            boolean attackPress = attackPendingClick || (attackHeld && !prevAttackHeld);
+            boolean pickPress = pickPendingClick || (pickHeld && !prevPickHeld);
 
             boolean easyHold = false;
-            if (useRising) {
+            if (usePress) {
                 easyPlaceHoldCooldownTicks = EASY_PLACE_HOLD_INTERVAL_TICKS;
-            } else if (useActive && easyPlaceHoldAllowed) {
+            } else if (useHeld && easyPlaceHoldAllowed) {
                 if (easyPlaceHoldCooldownTicks > 0) {
                     easyPlaceHoldCooldownTicks--;
                 }
@@ -223,11 +284,11 @@ final class TechControllerLogic {
                 easyPlaceHoldCooldownTicks = 0;
             }
 
-            prevUseActive = useActive;
-            prevAttackActive = attackActive;
-            prevPickActive = pickActive;
+            prevUseHeld = useHeld;
+            prevAttackHeld = attackHeld;
+            prevPickHeld = pickHeld;
 
-            return new TickDecision(useRising, easyHold, attackRising, pickRising);
+            return new TickDecision(usePress, easyHold, attackPress, pickPress);
         }
     }
 }
