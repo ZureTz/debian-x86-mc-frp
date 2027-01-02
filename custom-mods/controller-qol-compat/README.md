@@ -1,4 +1,4 @@
-# Controller QoL Compat (`controller_qol_compat` 1.6.2)
+# Controller QoL Compat (`controller_qol_compat` 1.6.3)
 
 - **运行端（Side）**：**纯客户端（`environment: "client"` — 仅放入客户端整合包 `mods/`，服务端请勿安装）**
 - **前置依赖**：`Minecraft 26.4.1` + `Fabric Loader >= 0.20.0` + `Fabric API` + `Controlify`
@@ -19,7 +19,8 @@
 4. **可选局域网手机 Minecraft 风格网页打字输入器（默认关闭，支持 Mod Menu 游戏内设置与扫码直连）**：
    - 配置文件 `config/controller_qol_compat.json` 默认 `mobileWebInputEnabled: false` 且 `mobileWebInputPin: ""`。
    - **游戏内图形设置页**：在 `选项 → 模组 (Mod Menu) → Controller QoL Compat`（或虚拟键盘左上角 `⚙ 设置` 按钮）中可免重启一键开启/关闭 HTTP 服务、修改端口、自定义或随机刷新 PIN 码、在局域网 Wi-Fi 与 Tailscale 组网地址间切换，并直接在屏幕右侧渲染**扫码直连二维码**（手机相机一扫免输 IP 和 PIN 直连）。
-   - 仅放行本机回环、局域网（RFC1918）与 Tailscale（`100.64.0.0/10` / ULA）网段并通过常量时间 PIN 校验；支持实时双向同步聊天框、命令框、告示牌、铁砧、搜索框文字，以及 **Brigadier 命令 / 玩家名 / REI 中文物品名黄字自动补全与 Tab 键切换**。
+   - 仅放行本机回环、局域网（RFC1918）与 Tailscale（`100.64.0.0/10` / ULA）网段并通过常量时间 PIN 校验；支持实时双向同步聊天框、命令框、告示牌、铁砧、搜索框文字，以及 **Brigadier 命令 / 玩家名 / REI 中文物品名黄字自动补全与 Tab 键切换**；针对 iOS Safari / Android 软键盘通过 `visualViewport` + `ResizeObserver` 锚定可视区与底部滚动位置，彻底杜绝弹出输入法吞底部聊天记录。
+   - **一键游戏截图、隐藏 UI 纯净重拍与手机分享**：手机网页顶栏内置 `📷 截图` 与 `🖼` 历史截图入口，点击即可远程截取当前游戏原图（支持一键 `✨ 隐藏UI重拍` 自动隐藏 HUD 截取无准星/物品栏纯净光影风景图并即时恢复 HUD，亦会自动感知手柄/键盘刚截的新图弹出查看横幅），支持系统分享面板（`navigator.share`）、长按图片直发微信/存相册、原图下载与一键填入当前坐标。
 
 5. **生电模组（Litematica / Syncmatica / MiniHUD / Tweakeroo）全套手柄深度适配与自愈修复**：
    - **MaLiLib 全家族屏幕原生手柄支持**：为 Litematica、Syncmatica、MiniHUD、Tweakeroo 全部 `GuiBase / GuiListBase / GuiConfigsBase` 界面提供虚拟鼠标自动启用、右摇杆丝滑滚动、`LT/RT` 翻页、`LB/RB` 切换配置标签页、`X` 模拟右键切开关/枚举、`A` 点击或编辑文本框自动拉起屏幕虚拟键盘与手机局域网网页同步输入，并在界面标签页及底角动态渲染手柄按键提示。

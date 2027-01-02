@@ -367,11 +367,11 @@
       "title": "Controller QoL Compat (Custom Client Mod)",
       "side": "client_only",
       "source": "custom-mods/controller-qol-compat",
-      "version": "1.6.2",
-      "filename": "controller-qol-compat-1.6.2.jar",
-      "local_path": "custom-mods/controller-qol-compat/build/controller-qol-compat-1.6.2.jar",
-      "sha512": "3f7b603e438de6f862020b0d343c0dcde2f7d09954c546dfd1194122e84ef4547f6261fd91f569d92b3b533b604e194331b8f343cd7d5cafc46d87cc1e4251a2",
-      "note": "Client-only (do NOT install on server; auto-synced via AutoModpack controller group). Console-grade Controlify QoL suite (LB 9-slot HUD radial wheel, B quick-swap, analog full-tilt sprint + L3 instant walk, Xaero/REI/ClientSort/Villager/Stonecutter/EasyMagic/MaLiLib gamepad controls, Litematica/Syncmatica/MiniHUD/Tweakeroo Quick Panel with direct Tweakeroo tweakToolSwitch toggle, and opt-in LAN Minecraft-style mobile web input)."
+      "version": "1.6.3",
+      "filename": "controller-qol-compat-1.6.3.jar",
+      "local_path": "custom-mods/controller-qol-compat/build/controller-qol-compat-1.6.3.jar",
+      "sha512": "dd9bd626feeb5f718b88925480e23490346cfd7a5bc0a6b22c2af0b98202b47ccb49702fcbfa99977ba16827e4945b484a53f8164d469d34505631f5671d26ff",
+      "note": "Client-only (do NOT install on server; auto-synced via AutoModpack controller group). Console-grade Controlify QoL suite (LB 9-slot HUD radial wheel, B quick-swap, analog full-tilt sprint + L3 instant walk, Xaero/REI/ClientSort/Villager/Stonecutter/EasyMagic/MaLiLib gamepad controls, Litematica/Syncmatica/MiniHUD/Tweakeroo Quick Panel with direct Tweakeroo tweakToolSwitch toggle, and opt-in LAN Minecraft-style mobile web input with IME visualViewport scroll preservation and one-click screenshot/clean-HUD retake & share)."
     }
   ]
 }

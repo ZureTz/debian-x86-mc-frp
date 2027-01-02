@@ -26,6 +26,7 @@ public final class ControllerQolClientMod implements ClientModInitializer {
             HudHotbarWheelManager.onClientTick(mc);
             AnalogAutoSprintManager.onClientTick(mc);
             LitematicaControllerBridge.onClientTickEnd(mc);
+            MobileInputScreenshotManager.onClientTick(mc);
         });
         HudElementRegistry.addLast(HOTBAR_WHEEL_HUD_ID, HudHotbarWheelManager::extractHudRenderState);
         HudElementRegistry.addLast(TECH_STATUS_HUD_ID, LitematicaControllerBridge::extractHudRenderState);

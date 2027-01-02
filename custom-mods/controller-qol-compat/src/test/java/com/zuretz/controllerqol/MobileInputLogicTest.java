@@ -11,6 +11,7 @@ public final class MobileInputLogicTest {
         testChatWordBoundaries();
         testMinecraftSubstringAndSorting();
         testApplySuggestionSmartSpacing();
+        testScreenshotFilenameSecurityAndQueryParams();
         System.out.println("MobileInputLogicTest: ALL PASSED!");
     }
 
@@ -143,6 +144,34 @@ public final class MobileInputLogicTest {
         var r5 = MobileInputLogic.applySuggestion("/gamemode sur PlayerA", 10, 13, "survival", true);
         assertEquals("/gamemode survival PlayerA", r5.text(), "No double space when space already follows");
         assertEquals(19, r5.cursor(), "Cursor steps past existing space");
+    }
+
+    private static void testScreenshotFilenameSecurityAndQueryParams() {
+        assertTrue(MobileInputLogic.isSafeScreenshotFilename("2027-01-02_18.55.12.png"), "Standard MC screenshot name");
+        assertTrue(MobileInputLogic.isSafeScreenshotFilename("2027-01-02_18.55.12_2.png"), "Collision suffix name");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename(null), "Null rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename(""), "Empty rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename(".hidden.png"), "Hidden dotfile rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename("../options.txt"), "Parent traversal rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename("..%2f2027.png"), "URL-encoded traversal rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename("sub/2027.png"), "Slash rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename("sub\\2027.png"), "Backslash rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename("2027..png"), "Double dot rejected");
+        assertTrue(!MobileInputLogic.isSafeScreenshotFilename("2027.jpg"), "Non-PNG rejected");
+
+        var ts = java.time.LocalDateTime.of(2027, 1, 2, 18, 55, 12);
+        assertEquals("2027-01-02_18.55.12.png",
+                MobileInputLogic.generateScreenshotFilename(ts, n -> false),
+                "First screenshot name");
+        assertEquals("2027-01-02_18.55.12_2.png",
+                MobileInputLogic.generateScreenshotFilename(ts, "2027-01-02_18.55.12.png"::equals),
+                "Same-second collision increments to _2");
+
+        String q = "name=2027-01-02_18.55.12.png&k=A%2BB%261&dl=1";
+        assertEquals("2027-01-02_18.55.12.png", MobileInputLogic.extractQueryParam(q, "name"), "Query param name");
+        assertEquals("A+B&1", MobileInputLogic.extractQueryParam(q, "k"), "Query param URL-decoded PIN");
+        assertEquals("1", MobileInputLogic.extractQueryParam(q, "dl"), "Query param dl");
+        assertEquals(null, MobileInputLogic.extractQueryParam(q, "missing"), "Missing query param null");
     }
 
     private static void assertTrue(boolean cond, String msg) {

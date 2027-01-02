@@ -213,7 +213,7 @@ flowchart LR
   - [`diagonal-windows-continuity-compat`](custom-mods/diagonal-windows-continuity-compat/) (`1.0.0`, `environment: "client"`)：修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及接缝剔除。
   - [`tweakeroo-smart-tool-switch`](custom-mods/tweakeroo-smart-tool-switch/) (`1.0.0`, `environment: "client"`)：将自动切工具完全交由 `Tweakeroo` 的 `tweakToolSwitch` 开关控制（关闭时 100% 不触发），并在开启时为 Tweakeroo 注入「手头已拿合适工具不抢切 + 稳持 LRU 快捷栏记忆 + `0` 硬度秒破草/火把不切剑 + 无匹配工具不误切耗耐久」增强逻辑（已加入 AutoModpack `qol` 组热更新）。
   - [`toms-storage-controlify-compat`](custom-mods/toms-storage-controlify-compat/) (`1.0.0`, `environment: "client"`)：为 `Tom's Simple Storage Mod` 全系列终端界面提供 `Controlify` 手柄适配。
-  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.6.2`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图及 MaLiLib 生电面板手柄直操与图标提示，生电快捷面板底栏可直接切换 Tweakeroo `切工具: 开/关`），以及默认关闭的可选局域网手机 MC 风格网页打字输入器。
+  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.6.3`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图及 MaLiLib 生电面板手柄直操与图标提示，生电快捷面板底栏可直接切换 Tweakeroo `切工具: 开/关`），以及默认关闭的可选局域网手机 MC 风格网页打字输入器（含手机输入法防遮挡滚动锚定、一键远程游戏截图/隐藏 UI 纯净重拍与长按/系统分享）。
 
 ---
 

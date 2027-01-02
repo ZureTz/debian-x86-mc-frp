@@ -10,6 +10,8 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -208,6 +210,9 @@ final class MobileWebInputServer {
         srv.createContext("/api/sync", MobileWebInputServer::handleSync);
         srv.createContext("/api/complete", MobileWebInputServer::handleComplete);
         srv.createContext("/api/submit", MobileWebInputServer::handleSubmit);
+        srv.createContext("/api/screenshot/list", MobileWebInputServer::handleScreenshotList);
+        srv.createContext("/api/screenshot/file", MobileWebInputServer::handleScreenshotFile);
+        srv.createContext("/api/screenshot", MobileWebInputServer::handleScreenshotCapture);
         srv.start();
         server = srv;
         executor = pool;
@@ -224,10 +229,17 @@ final class MobileWebInputServer {
     }
 
     private static boolean checkAuth(HttpExchange exchange) throws IOException {
+        return checkAuth(exchange, false);
+    }
+
+    private static boolean checkAuth(HttpExchange exchange, boolean allowQueryPin) throws IOException {
         if (!checkPrivateSubnet(exchange)) {
             return false;
         }
         String provided = exchange.getRequestHeaders().getFirst("X-MC-Pin");
+        if ((provided == null || provided.isEmpty()) && allowQueryPin) {
+            provided = MobileInputLogic.extractQueryParam(exchange.getRequestURI().getRawQuery(), "k");
+        }
         String expected = pin();
         if (!MobileInputLogic.constantTimePinEquals(expected, provided)) {
             JsonObject err = new JsonObject();
@@ -279,7 +291,9 @@ final class MobileWebInputServer {
             sendPlain(exchange, 405, "Method Not Allowed");
             return;
         }
-        sendJson(exchange, 200, MobileInputGameBridge.pollState());
+        JsonObject state = MobileInputGameBridge.pollState();
+        MobileInputScreenshotManager.attachLatestMetadata(state);
+        sendJson(exchange, 200, state);
     }
 
     private static void handleSync(HttpExchange exchange) throws IOException {
@@ -325,6 +339,61 @@ final class MobileWebInputServer {
         String text = getString(body, "text", "");
         String action = getString(body, "action", "submit");
         sendJson(exchange, 200, MobileInputGameBridge.submit(target, text, action));
+    }
+
+    private static void handleScreenshotCapture(HttpExchange exchange) throws IOException {
+        if (!checkAuth(exchange)) {
+            return;
+        }
+        JsonObject body = readJsonBody(exchange);
+        if (body == null) {
+            return;
+        }
+        boolean hideHud = body.has("hideHud")
+                && body.get("hideHud").isJsonPrimitive()
+                && body.get("hideHud").getAsBoolean();
+        sendJson(exchange, 200, MobileInputScreenshotManager.captureScreenshot(hideHud));
+    }
+
+    private static void handleScreenshotList(HttpExchange exchange) throws IOException {
+        if (!checkAuth(exchange)) {
+            return;
+        }
+        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+            sendPlain(exchange, 405, "Method Not Allowed");
+            return;
+        }
+        sendJson(exchange, 200, MobileInputScreenshotManager.listRecentPayload());
+    }
+
+    private static void handleScreenshotFile(HttpExchange exchange) throws IOException {
+        if (!checkAuth(exchange, true)) {
+            return;
+        }
+        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+            sendPlain(exchange, 405, "Method Not Allowed");
+            return;
+        }
+        String rawQuery = exchange.getRequestURI().getRawQuery();
+        String name = MobileInputLogic.extractQueryParam(rawQuery, "name");
+        Path file = MobileInputScreenshotManager.resolveSafeScreenshotFile(name);
+        if (file == null) {
+            sendPlain(exchange, 404, "Screenshot Not Found");
+            return;
+        }
+        boolean forceDownload = "1".equals(MobileInputLogic.extractQueryParam(rawQuery, "dl"));
+        String safeName = file.getFileName().toString();
+        byte[] pngBytes = Files.readAllBytes(file);
+        exchange.getResponseHeaders().set("Content-Type", "image/png");
+        exchange.getResponseHeaders().set("Cache-Control", "private, max-age=3600");
+        exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        exchange.getResponseHeaders().set(
+                "Content-Disposition",
+                (forceDownload ? "attachment" : "inline") + "; filename=\"" + safeName + "\"");
+        exchange.sendResponseHeaders(200, pngBytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(pngBytes);
+        }
     }
 
     private static JsonObject readJsonBody(HttpExchange exchange) throws IOException {

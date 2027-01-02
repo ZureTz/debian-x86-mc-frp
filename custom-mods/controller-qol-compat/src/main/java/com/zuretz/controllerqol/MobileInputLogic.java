@@ -4,9 +4,12 @@ import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
+import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -14,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Pure, deterministic security, IP filtering, and Minecraft Tab-completion sorting/application helpers
@@ -343,6 +347,84 @@ public final class MobileInputLogic {
                 && last != '@'
                 && last != '~'
                 && last != '^';
+    }
+
+    private static final DateTimeFormatter SCREENSHOT_TS_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
+
+    /**
+     * Strictly validates a screenshot filename inside {@code screenshots/}:
+     * allows only non-hidden {@code .png} basenames with ASCII letters, digits, {@code .}, {@code _}, {@code -},
+     * rejecting {@code ..}, path separators, whitespace, and control chars.
+     */
+    public static boolean isSafeScreenshotFilename(String name) {
+        if (name == null) {
+            return false;
+        }
+        String s = name.trim();
+        if (s.length() < 5 || s.length() > 120) {
+            return false;
+        }
+        if (s.charAt(0) == '.' || s.contains("..")) {
+            return false;
+        }
+        if (!s.toLowerCase(Locale.ROOT).endsWith(".png")) {
+            return false;
+        }
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z')
+                    || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9')
+                    || c == '.'
+                    || c == '_'
+                    || c == '-';
+            if (!ok) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Generates a vanilla-compatible {@code yyyy-MM-dd_HH.mm.ss.png} screenshot filename,
+     * appending {@code _2}, {@code _3}, ... on same-second collisions.
+     */
+    public static String generateScreenshotFilename(LocalDateTime timestamp, Predicate<String> existsCheck) {
+        LocalDateTime ts = timestamp != null ? timestamp : LocalDateTime.now();
+        String base = SCREENSHOT_TS_FORMAT.format(ts);
+        int suffix = 1;
+        while (true) {
+            String candidate = (suffix == 1) ? (base + ".png") : (base + "_" + suffix + ".png");
+            if (existsCheck == null || !existsCheck.test(candidate)) {
+                return candidate;
+            }
+            suffix++;
+        }
+    }
+
+    /**
+     * Extracts and URL-decodes a single query parameter value from a raw URI query string.
+     */
+    public static String extractQueryParam(String rawQuery, String key) {
+        if (rawQuery == null || rawQuery.isEmpty() || key == null || key.isEmpty()) {
+            return null;
+        }
+        int start = 0;
+        int len = rawQuery.length();
+        while (start < len) {
+            int amp = rawQuery.indexOf('&', start);
+            int end = (amp < 0) ? len : amp;
+            int eq = rawQuery.indexOf('=', start);
+            if (eq > start && eq < end) {
+                String k = URLDecoder.decode(rawQuery.substring(start, eq), StandardCharsets.UTF_8);
+                if (key.equals(k)) {
+                    return URLDecoder.decode(rawQuery.substring(eq + 1, end), StandardCharsets.UTF_8);
+                }
+            }
+            start = end + 1;
+        }
+        return null;
     }
 
     @SuppressWarnings("unused")
