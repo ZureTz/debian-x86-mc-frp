@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "tweakeroo_smart_tool_switch",
+  "version": "1.0.0",
+  "name": "Tweakeroo Smart Tool Switch",
+  "description": "Enhances Tweakeroo's native tweakToolSwitch with Current-Hand Respect, steady-hold LRU hotbar tool preference, zero-hardness instabreak protection, and useless-swap elimination while remaining 100% controlled by Tweakeroo's tweakToolSwitch toggle, durability threshold, ignored/switchable slot rules, and backpack fallback.",
+  "authors": [
+    "zuretz"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.zuretz.tweakeroosmarttool.TweakerooSmartToolSwitchMod"
+    ]
+  },
+  "mixins": [
+    "tweakeroo_smart_tool_switch.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": ">=26.4 <26.5"
+  },
+  "suggests": {
+    "tweakeroo": "*"
+  }
+}

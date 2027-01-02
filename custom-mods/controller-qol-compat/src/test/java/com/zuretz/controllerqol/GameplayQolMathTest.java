@@ -5,7 +5,6 @@ public final class GameplayQolMathTest {
         testL3LookupTapAndHoldAndChordRejection();
         testAnalogSprintHysteresisAndLsModeToggle();
         testAimFrictionCosineCurve();
-        testLruToolSwitchRespectsCurrentHandAndLruOrder();
         System.out.println("GameplayQolMathTest: ALL PASSED");
     }
 
@@ -92,53 +91,6 @@ public final class GameplayQolMathTest {
 
         double outside = GameplayQolMath.computeAimFrictionScale(3.6, 3.5, 0.58);
         assertTrue(Math.abs(outside - 1.0) < 1e-6, "outside cone = 1.0");
-    }
-
-    private static void testLruToolSwitchRespectsCurrentHandAndLruOrder() {
-        GameplayQolMath.LruToolSwitchState st = new GameplayQolMath.LruToolSwitchState();
-        int[] ids = new int[] {101, 202, 0, 0, 303, 0, 0, 0, 0}; // 0: Iron Pick, 1: Enchanted Diamond Pick, 4: Torch
-
-        GameplayQolMath.ToolCandidate[] stoneCandidates = emptyCandidates();
-        stoneCandidates[0] = new GameplayQolMath.ToolCandidate(true, true); // Iron Pickaxe
-        stoneCandidates[1] = new GameplayQolMath.ToolCandidate(true, true); // Diamond Pickaxe
-
-        // Scenario 1: Holding Iron Pickaxe (slot 0) while mining Stone -> MUST keep Iron Pickaxe (slot 0)!
-        assertEq(0, st.chooseToolSlot(0, stoneCandidates), "holding Iron Pickaxe keeps slot 0");
-
-        // Scenario 2: Switch to Torch (slot 4), passing briefly over Diamond Pickaxe (slot 1) for only 2 ticks!
-        st.observeTick(1, ids);
-        st.observeTick(1, ids); // < 8 ticks steady hold, must NOT pollute LRU!
-        for (int t = 0; t < 10; t++) {
-            st.observeTick(4, ids);
-        }
-        assertEq(0, st.chooseToolSlot(4, stoneCandidates), "2-tick pass over Diamond Pick does not override Iron Pick LRU");
-
-        // Scenario 3: Player deliberately holds/uses Diamond Pickaxe (slot 1) steadily (>= 8 ticks), then holds Torch (slot 4)
-        for (int t = 0; t < GameplayQolMath.LRU_STEADY_HOLD_TICKS; t++) {
-            st.observeTick(1, ids);
-        }
-        st.observeTick(4, ids);
-        assertEq(1, st.chooseToolSlot(4, stoneCandidates), "after deliberately holding Diamond Pick, LRU picks slot 1");
-
-        // Scenario 4: Holding Iron Pickaxe (slot 0) and mining Obsidian (slot 0 ineffective, slot 1 effective)
-        GameplayQolMath.ToolCandidate[] obsidianCandidates = emptyCandidates();
-        obsidianCandidates[0] = new GameplayQolMath.ToolCandidate(false, true); // Iron Pick cannot mine obsidian
-        obsidianCandidates[1] = new GameplayQolMath.ToolCandidate(true, true);  // Diamond Pick can
-        assertEq(1, st.chooseToolSlot(0, obsidianCandidates), "switches from Iron to Diamond Pick on Obsidian");
-
-        // Scenario 5: Enchanted Diamond Pickaxe is at <= 10 durability (unsafe) -> falls back to safe Iron Pickaxe
-        GameplayQolMath.ToolCandidate[] lowDuraDiamond = emptyCandidates();
-        lowDuraDiamond[0] = new GameplayQolMath.ToolCandidate(true, true);
-        lowDuraDiamond[1] = new GameplayQolMath.ToolCandidate(true, false);
-        assertEq(0, st.chooseToolSlot(4, lowDuraDiamond), "skips nearly broken enchanted Diamond Pick for safe Iron Pick");
-    }
-
-    private static GameplayQolMath.ToolCandidate[] emptyCandidates() {
-        GameplayQolMath.ToolCandidate[] arr = new GameplayQolMath.ToolCandidate[9];
-        for (int i = 0; i < 9; i++) {
-            arr[i] = new GameplayQolMath.ToolCandidate(false, true);
-        }
-        return arr;
     }
 
     private static void assertEq(Object expected, Object actual, String msg) {

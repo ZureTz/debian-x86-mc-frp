@@ -18,7 +18,6 @@ public final class ControllerQolClientMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ensureSyncmaticaDirectories();
-        LruToolSwitchManager.register();
         MobileWebInputServer.initialize();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MobileWebInputServer.shutdown());
 
@@ -26,7 +25,6 @@ public final class ControllerQolClientMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             HudHotbarWheelManager.onClientTick(mc);
             AnalogAutoSprintManager.onClientTick(mc);
-            LruToolSwitchManager.onClientTick(mc);
             LitematicaControllerBridge.onClientTickEnd(mc);
         });
         HudElementRegistry.addLast(HOTBAR_WHEEL_HUD_ID, HudHotbarWheelManager::extractHudRenderState);

@@ -477,6 +477,42 @@ final class TechModBridge {
         return openScreenByClassName("fi.dy.masa.tweakeroo.gui.GuiConfigs");
     }
 
+    static boolean isTweakerooToolSwitchEnabled() {
+        if (!hasTweakeroo()) {
+            return false;
+        }
+        try {
+            Object toggle = getEnumConstant("fi.dy.masa.tweakeroo.config.FeatureToggle", "TWEAK_TOOL_SWITCH");
+            if (toggle == null) {
+                return false;
+            }
+            return Boolean.TRUE.equals(toggle.getClass().getMethod("getBooleanValue").invoke(toggle));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    static boolean toggleTweakerooToolSwitch() {
+        if (!hasTweakeroo()) {
+            showOverlayToast("§c未安装 Tweakeroo");
+            return false;
+        }
+        try {
+            Object toggle = getEnumConstant("fi.dy.masa.tweakeroo.config.FeatureToggle", "TWEAK_TOOL_SWITCH");
+            if (toggle == null) {
+                return false;
+            }
+            toggle.getClass().getMethod("toggleBooleanValue").invoke(toggle);
+            boolean v = Boolean.TRUE.equals(toggle.getClass().getMethod("getBooleanValue").invoke(toggle));
+            notifyConfigChanged("tweakeroo");
+            showOverlayToast(v ? "§a[Tweakeroo] 自动切换工具：已开启" : "§7[Tweakeroo] 自动切换工具：已关闭");
+            return v;
+        } catch (Throwable e) {
+            ControllerQolEntrypoint.LOGGER.warn("Failed to toggle Tweakeroo TWEAK_TOOL_SWITCH", e);
+            return false;
+        }
+    }
+
     // ==================== Internal Reflection Helpers ====================
 
     private static boolean openScreenByClassName(String className) {

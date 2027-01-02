@@ -27,6 +27,7 @@ public final class TechQuickMenuScreen extends Screen {
     Button slimeBtn;
     Button structureBtn;
     Button shapeRenderBtn;
+    Button tweakToolSwitchBtn;
     Button closeBtn;
 
     private int panelLeft;
@@ -241,23 +242,32 @@ public final class TechQuickMenuScreen extends Screen {
         this.shapeRenderBtn.active = hasMini;
         y += ROW_H + GAP + 2;
 
-        // Row 8: Tweakeroo Settings | Litematica Settings | Close [B]
+        // Row 8: Tweakeroo Tool Switch | Tweakeroo Settings | Litematica Settings | Close [B]
+        this.tweakToolSwitchBtn = addRenderableWidget(Button.builder(
+                        Component.empty(),
+                        b -> {
+                            TechModBridge.toggleTweakerooToolSwitch();
+                            refreshDynamicLabels();
+                        })
+                .bounds(x, y, col4W, ROW_H).build());
+        this.tweakToolSwitchBtn.active = hasTweak;
+
         Button tweakBtn = addRenderableWidget(Button.builder(
-                        Component.literal("Tweakeroo 设置"),
+                        Component.literal("Tweak设置"),
                         b -> TechModBridge.openTweakerooConfigs())
-                .bounds(x, y, col3W, ROW_H).build());
+                .bounds(x + col4W + GAP, y, col4W, ROW_H).build());
         tweakBtn.active = hasTweak;
 
         Button litCfgBtn = addRenderableWidget(Button.builder(
-                        Component.literal("投影详细设置"),
+                        Component.literal("投影设置"),
                         b -> TechModBridge.openLitematicaConfigs())
-                .bounds(x + col3W + GAP, y, col3W, ROW_H).build());
+                .bounds(x + (col4W + GAP) * 2, y, col4W, ROW_H).build());
         litCfgBtn.active = hasLit;
 
         this.closeBtn = addRenderableWidget(Button.builder(
                         Component.literal("关闭"),
                         b -> onClose())
-                .bounds(x + (col3W + GAP) * 2, y, PANEL_W - (col3W + GAP) * 2, ROW_H).build());
+                .bounds(x + (col4W + GAP) * 3, y, PANEL_W - (col4W + GAP) * 3, ROW_H).build());
 
         refreshDynamicLabels();
     }
@@ -308,6 +318,10 @@ public final class TechQuickMenuScreen extends Screen {
             shapeRenderBtn.setMessage(Component.literal(
                     "图形:" + shortTag(TechModBridge.isMiniHudRendererEnabled("SHAPE_RENDERER"))));
         }
+        if (tweakToolSwitchBtn != null) {
+            tweakToolSwitchBtn.setMessage(Component.literal(
+                    "切工具:" + shortTag(TechModBridge.isTweakerooToolSwitchEnabled())));
+        }
     }
 
     private static String statusTag(boolean on) {
@@ -347,6 +361,7 @@ public final class TechQuickMenuScreen extends Screen {
                 : "§7关";
         String summary = "§7层: §f" + TechModBridge.getLayerSummary()
                 + "  §7|  轻松放置: " + easySummary
+                + "  §7|  切工具: " + statusTag(TechModBridge.isTweakerooToolSwitchEnabled())
                 + "  §7|  MiniHUD: " + statusTag(TechModBridge.isMiniHudMainEnabled());
         graphics.centeredText(this.font, Component.literal(summary), this.panelLeft + PANEL_W / 2, this.panelTop + 16, 0xFFCCCCCC);
 

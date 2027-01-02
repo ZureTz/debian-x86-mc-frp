@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "package": "net.zuretz.tweakeroosmarttool.mixin",
+  "plugin": "net.zuretz.tweakeroosmarttool.mixin.TweakerooMixinPlugin",
+  "client": [
+    "InventoryUtilsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": ""
+}

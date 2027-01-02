@@ -65,8 +65,9 @@ flowchart LR
 │   ├── mapsyncer-sync-fix/               # [双端通用] 修复 MapSyncer 1.0.6 #amp2 目录丢失、进服 0L 时间戳与白天重启重复重扫
 │   ├── xaero-default-server-waypoint/    # [纯客户端] 按 B / 地图默认新建标点自动转全服共享同步
 │   ├── diagonal-windows-continuity-compat/ # [纯客户端] 修复斜向玻璃板与 Continuity 连接材质 / PBR 贴图冲突
+│   ├── tweakeroo-smart-tool-switch/      # [纯客户端] 增强 Tweakeroo 原生 tweakToolSwitch（手头优先 + 稳持 LRU + 防误切耗耐久）
 │   ├── toms-storage-controlify-compat/   # [纯客户端] 为 Tom 简单存储终端提供完整 Controlify 手柄操控
-│   └── controller-qol-compat/            # [纯客户端] 主机级手柄交互合集 + LRU 智能切工具 + 可选局域网手机网页打字
+│   └── controller-qol-compat/            # [纯客户端] 主机级手柄交互合集 + 生电快捷中控台 + 可选局域网手机网页打字
 ├── debian-x86/
 │   ├── mc/
 │   │   ├── server.properties.example     # MC 服务端配置模板
@@ -207,11 +208,12 @@ flowchart LR
 - **服务端 + 客户端双端均需安装（2 个）**：
   - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
   - [`mapsyncer-sync-fix`](custom-mods/mapsyncer-sync-fix/) (`1.0.0`, `environment: "*"`)：修复 `MapSyncer 1.0.6` 客户端 `#amp2=` 邀请后缀导致的地图目录来回剪切清空与全量重下、进服 `getClientLastSyncTimestamp()` 恒返 `0L` 误触发全盘哈希扫描、缺缓存时忽略磁盘现有 `.zip` 以及服务端 `SCHEDULED` 模式白天重启/无人休眠后重复全盘重扫问题；已加入 AutoModpack `main` 组自动热更新。
-- **仅打包进客户端整合包（4 个，服务端严禁安装）**：
+- **仅打包进客户端整合包 / AutoModpack 热更新（5 个，服务端严禁安装）**：
   - [`xaero-default-server-waypoint`](custom-mods/xaero-default-server-waypoint/) (`1.0.0`, `environment: "client"`)：按 `B` 或大地图默认新建标点时自动接管并跳转至全服共享标点新建界面。
   - [`diagonal-windows-continuity-compat`](custom-mods/diagonal-windows-continuity-compat/) (`1.0.0`, `environment: "client"`)：修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及接缝剔除。
+  - [`tweakeroo-smart-tool-switch`](custom-mods/tweakeroo-smart-tool-switch/) (`1.0.0`, `environment: "client"`)：将自动切工具完全交由 `Tweakeroo` 的 `tweakToolSwitch` 开关控制（关闭时 100% 不触发），并在开启时为 Tweakeroo 注入「手头已拿合适工具不抢切 + 稳持 LRU 快捷栏记忆 + `0` 硬度秒破草/火把不切剑 + 无匹配工具不误切耗耐久」增强逻辑（已加入 AutoModpack `qol` 组热更新）。
   - [`toms-storage-controlify-compat`](custom-mods/toms-storage-controlify-compat/) (`1.0.0`, `environment: "client"`)：为 `Tom's Simple Storage Mod` 全系列终端界面提供 `Controlify` 手柄适配。
-  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.5.0`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图直操与图标提示）、LRU 智能切工具，以及默认关闭的可选局域网手机 MC 风格网页打字输入器（支持 Mod Menu 游戏内开关/端口/PIN 热设置、扫码直连二维码与黄字/Tab 自动补全）。
+  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.6.2`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图及 MaLiLib 生电面板手柄直操与图标提示，生电快捷面板底栏可直接切换 Tweakeroo `切工具: 开/关`），以及默认关闭的可选局域网手机 MC 风格网页打字输入器。
 
 ---
 

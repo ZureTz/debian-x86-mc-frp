@@ -2,7 +2,7 @@
   "minecraft": "26.4.1",
   "fabric_loader": ">=0.20.1",
   "java_required": "25",
-  "note": "Client-side incremental & custom companion mod list matching debian-x86 server update and Beijing Survival 26.4.1 v1.5.0 client modpack (29 feature mods incl. 5 custom mods [1 dual-side + 4 client-only] + 8 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
+  "note": "Client-side incremental & custom companion mod list matching debian-x86 server update and Beijing Survival 26.4.1 AutoModpack hot-update (31 feature mods incl. 7 custom mods [2 dual-side + 5 client-only] + 8 libraries; skip Fabric API if already >=0.170.1+26.4.1).",
   "libraries": [
     {
       "slug": "fabric-api",
@@ -270,6 +270,17 @@
       "sha512": "76d243f67e4901a265b0c486f732d8f45777d1264c110becc2803efe3e50bc57ad01f897293e2cf16f50755b777dba7d50be9d5a47d00d0061ec42eb79c96cea"
     },
     {
+      "slug": "tweakeroo-smart-tool-switch",
+      "title": "Tweakeroo Smart Tool Switch (Custom Client Mod)",
+      "side": "client_only",
+      "source": "custom-mods/tweakeroo-smart-tool-switch",
+      "version": "1.0.0",
+      "filename": "tweakeroo-smart-tool-switch-1.0.0.jar",
+      "local_path": "custom-mods/tweakeroo-smart-tool-switch/build/tweakeroo-smart-tool-switch-1.0.0.jar",
+      "sha512": "4ff1447d366c9881fdf220961559656a74a42cf74c3e4b468f54636c37170292b18ea3ea79ff6feff46436841d84a2741a7491a892d22165b205dfbcc35ff91f",
+      "note": "Client-only (do NOT install on server; auto-synced via AutoModpack qol group). Build via ./custom-mods/tweakeroo-smart-tool-switch/build.sh. Patches Tweakeroo's tweakToolSwitch with Current-Hand Respect, steady-hold LRU hotbar preference, 0-hardness instabreak skip, and useless-swap elimination while remaining 100% controlled by Tweakeroo's tweakToolSwitch toggle."
+    },
+    {
       "slug": "3dskinlayers",
       "title": "3D Skin Layers",
       "side": "client_only",
@@ -356,11 +367,11 @@
       "title": "Controller QoL Compat (Custom Client Mod)",
       "side": "client_only",
       "source": "custom-mods/controller-qol-compat",
-      "version": "1.5.0",
-      "filename": "controller-qol-compat-1.5.0.jar",
-      "local_path": "custom-mods/controller-qol-compat/build/controller-qol-compat-1.5.0.jar",
-      "sha512": "4f76242ce0b301f840ebd8dda64944a78db5b3e4acfe3a4c77aa86cbbaf7cb2cec71fcf2cc043c326bbad9f478d1cc219fe38a0afb6d866f1c24abc2bd41e4af",
-      "note": "Client-only (do NOT install on server). Console-grade Controlify QoL suite (LB 9-slot HUD radial wheel, B quick-swap, analog full-tilt sprint + L3 instant walk, LRU smart tool switching, Xaero/REI/ClientSort/Villager/Stonecutter/EasyMagic gamepad controls, and opt-in LAN Minecraft-style mobile web input with in-game Mod Menu settings, live QR code pairing, and yellow Tab auto-complete)."
+      "version": "1.6.2",
+      "filename": "controller-qol-compat-1.6.2.jar",
+      "local_path": "custom-mods/controller-qol-compat/build/controller-qol-compat-1.6.2.jar",
+      "sha512": "3f7b603e438de6f862020b0d343c0dcde2f7d09954c546dfd1194122e84ef4547f6261fd91f569d92b3b533b604e194331b8f343cd7d5cafc46d87cc1e4251a2",
+      "note": "Client-only (do NOT install on server; auto-synced via AutoModpack controller group). Console-grade Controlify QoL suite (LB 9-slot HUD radial wheel, B quick-swap, analog full-tilt sprint + L3 instant walk, Xaero/REI/ClientSort/Villager/Stonecutter/EasyMagic/MaLiLib gamepad controls, Litematica/Syncmatica/MiniHUD/Tweakeroo Quick Panel with direct Tweakeroo tweakToolSwitch toggle, and opt-in LAN Minecraft-style mobile web input)."
     }
   ]
 }
