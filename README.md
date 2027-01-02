@@ -26,7 +26,7 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=5000M`、`MemoryMax=5400M`、`Nice=5`（支持最高 20 人同时在线并留足 Java 25 堆外内存余量），保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **Vanilla+ 优化、远景 LOD、地图/标点/投影全服同步、生电工具、AutoModpack 热更新、昵称/名牌与家具/仓库扩展（67 个服务端 JAR）**：
+3. **Vanilla+ 优化、远景 LOD、地图/标点/投影全服同步、生电工具、AutoModpack 热更新、昵称/名牌与家具/仓库扩展（68 个服务端 JAR）**：
    - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，新增 24 个功能 Mod + 3 个生电服务端支持 Mod（**Servux**、**Carpet**、**Syncmatica**）+ 1 个客户端热更新托管 Mod（**AutoModpack 5.0.0-rc.12**）+ 1 个自研双端方块工具标签修复 Mod（`block-tool-tags-fix`）+ 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库、**Server Waypoint** / **MapSyncer** 地图同步，以及 Litematica/MiniHUD/Tweakeroo/Carpet/Syncmatica 生电生态支持）。
    - **AutoModpack 5.0.0-rc.12 客户端自动热更新托管**：采用 `HOLEPUNCH` 模式复用现有 `25565` 端口（无需新增 FRP 端口或防火墙规则），内置 TLS 证书（`automodpack/credentials` 已纳入备份且不入库）、上行限速 `20 Mbps` 且开启 `fallback-downloads = true`（优先 Modrinth CDN，失败自动回退服务端）；按 `main`（必填核心 37 双端精确白名单 + 6 必装客户端 Mod）/ `performance` / `visuals` / `distant-horizons` / `shaders` / `qol` / `crosshair` / `controller` 八分组下发（其中遥远地平线与动态准星独立为默认装上、可单独取消的 `RECOMMENDED` 分组），严格隔离纯服务端 Mod；过渡期 `require-automodpack = false` + 进服更新提示，兼容未升级老客户端。
    - `EasyAuth` 的 `allowed-custom-packets`（实测 EasyAuth 3.5.3 采用精确 `String.equals()` 匹配而非前缀匹配）已显式放行登录/加入初期所需的完整通道 ID：`minecraft:register` / `minecraft:unregister` / `minecraft:brand`、`servux:litematics` / `servux:hud_metadata` / `servux:structures` / `servux:entity_data` / `servux:tweaks`、`carpet:hello`、`syncmatica:main`、`distant_horizons:message`、`xaeroworldmap:main`、`xaerominimap:main`、`mapsyncer:*`（具体通道）、`server_waypoint:*`（具体通道）、`puzzleslib:*`（具体通道）与 `automodpack:handshake` / `connect` / `live_sync` / `reconfigure` / `server_screen`。
@@ -55,11 +55,12 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   ├── mods-manifest.json                # 67 个已装服务端 Mod 的版本与 SHA-512 清单
+│   ├── mods-manifest.json                # 68 个已装服务端 Mod 的版本与 SHA-512 清单
 │   └── client-mods-manifest.json         # 客户端同步增量与自研 Mod 清单（含直链与 SHA-512）
 ├── custom-mods/                          # 自研伴侣与兼容修复 Mod（详见 custom-mods/README.md）
 │   ├── README.md                         # 自研 Mod 总览与【纯服务端 / 双端通用 / 纯客户端】部署对照表
 │   ├── easyauth-trusted-subnets/         # [纯服务端] Tailscale/LAN 免密、Carpet 假人兼容与正版认领防误锁加固
+│   ├── universal-graves-void-lava-respawn/ # [纯服务端] 虚空与岩浆死亡自动将墓碑安全转移至玩家重生点/出生点
 │   ├── block-tool-tags-fix/              # [双端通用] 修复替换方块(附魔台/铁砧/斜墙等)与模组家具/灯具缺失工具标签与掉落
 │   ├── xaero-default-server-waypoint/    # [纯客户端] 按 B / 地图默认新建标点自动转全服共享同步
 │   ├── diagonal-windows-continuity-compat/ # [纯客户端] 修复斜向玻璃板与 Continuity 连接材质 / PBR 贴图冲突
@@ -151,7 +152,7 @@ flowchart LR
 
 ---
 
-## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 67 个 JAR）
+## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 68 个 JAR）
 
 | 分类 | Mod 名称 | 版本 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -170,7 +171,7 @@ flowchart LR
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
 | 皮肤管理 | **SkinRestorer** | `2.11.1+26.4-fabric` | 纯服务端换肤（优先拉取正版皮肤与披风，非正版回退经典 Steve，支持 `/skin set web` 自定义 PNG 与 `/skin set mojang`） |
 | 安全审计 | **Ledger** | `1.3.26` | 方块/容器操作记录与回滚 |
-| 生存小改善 | **Universal Graves** | `3.14.1+26.4.1` | 死亡生成安全墓碑防装备消失 |
+| 生存小改善 | **Universal Graves** + **Void & Lava Respawn Redirect** | `3.14.1+26.4.1` / `1.0.0` | 死亡生成安全墓碑防装备消失；针对掉出世界/虚空（如传送负 Y 坐标、末地掉虚空）与岩浆死亡，自动将墓碑跨维度安全放置到玩家的床/重生锚重生点（或主世界出生点）并同步死亡罗盘，彻底防止虚空吞装备与岩浆无法捡墓 |
 | 生存小改善 | **FallingTree** | `26.4.1-25` | 砍树连锁（默认连锁，按住 Shift 潜行单砍） |
 | 生存小改善 | **VeinMiner** | `2.14.1` | 挖矿连锁（仅针对 `#c:ores` 矿物 + 镐子；默认连锁、按住 Shift 潜行单挖，合并掉落至首方块、单次上限 64 格、正常消耗耐久与时运/精准采集） |
 | 生存小改善 | **RightClickHarvest** | `4.7.2-26.4.x` | 右键收割农作物并自动补种 |
@@ -199,8 +200,9 @@ flowchart LR
 
 完整编译说明与设计细节请参阅 [`custom-mods/README.md`](custom-mods/README.md)。部署时请严格按端侧区分：
 
-- **仅部署到服务端（1 个）**：
+- **仅部署到服务端（2 个）**：
   - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.2.1`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证）、Carpet 假人（`EntityPlayerMPFake`）LuckPerms 预加载、EasyAuth 混合正版认领防伪造 UUID 误锁回滚与旧离线密码清理，以及修复 MC 26.4.1 下 `forced-offline-uuid=true` 替换过晚问题。
+  - [`universal-graves-void-lava-respawn`](custom-mods/universal-graves-void-lava-respawn/) (`1.0.0`, `environment: "server"`)：当玩家因虚空/掉出世界或岩浆死亡时，自动将 `Universal Graves` 墓碑跨维度安全放置到玩家个人重生点（床 / 重生锚）或世界出生点，杜绝虚空建碑失败吞物品与岩浆深处无法取回。
 - **服务端 + 客户端双端均需安装（1 个）**：
   - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
 - **仅打包进客户端整合包（4 个，服务端严禁安装）**：

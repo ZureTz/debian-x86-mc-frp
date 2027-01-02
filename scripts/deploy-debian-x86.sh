@@ -36,13 +36,21 @@ echo "==> Step 2: Downloading Fabric ${MC_VERSION} and verified server-side mods
 ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY='${DOWNLOAD_HTTP_PROXY}' python3 -u -" \
   < "${REPO_ROOT}/scripts/download-fabric-and-mods.py"
 
-# NOTE: Only server-only ("easyauth-trusted-subnets") and dual-side ("block-tool-tags-fix")
-# custom mods belong in /home/mc/server/mods/. Client-only mods under custom-mods/ must NOT be uploaded.
+# NOTE: Only server-only ("easyauth-trusted-subnets", "universal-graves-void-lava-respawn")
+# and dual-side ("block-tool-tags-fix") custom mods belong in /home/mc/server/mods/.
+# Client-only mods under custom-mods/ must NOT be uploaded.
 if [ -x "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh" ]; then
   echo "==> Step 2b: Building and uploading server-only custom mod easyauth-trusted-subnets..."
   "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh"
   ssh "${SSH_HOST}" "sudo rm -f /home/mc/server/mods/easyauth-trusted-subnets-*.jar && sudo tee /home/mc/server/mods/easyauth-trusted-subnets-1.2.1.jar >/dev/null" \
     < "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build/easyauth-trusted-subnets-1.2.1.jar"
+fi
+
+if [ -x "${REPO_ROOT}/custom-mods/universal-graves-void-lava-respawn/build.sh" ]; then
+  echo "==> Step 2b2: Building and uploading server-only custom mod universal-graves-void-lava-respawn..."
+  "${REPO_ROOT}/custom-mods/universal-graves-void-lava-respawn/build.sh"
+  ssh "${SSH_HOST}" "sudo rm -f /home/mc/server/mods/universal-graves-void-lava-respawn-*.jar && sudo tee /home/mc/server/mods/universal-graves-void-lava-respawn-1.0.0.jar >/dev/null" \
+    < "${REPO_ROOT}/custom-mods/universal-graves-void-lava-respawn/build/universal-graves-void-lava-respawn-1.0.0.jar"
 fi
 
 if [ -x "${REPO_ROOT}/custom-mods/block-tool-tags-fix/build.sh" ]; then

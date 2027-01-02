@@ -118,6 +118,15 @@
       "sha512": "e1992b11fe2f77ac585974cf43888d58b4f389408ecad3c52ae5212487392f8973610953e4379f9d4704eb7a92103ee926e9bb87c828cb64a95649f5f6b09f83"
     },
     {
+      "slug": "universal-graves-void-lava-respawn",
+      "category": "qol",
+      "side": "server",
+      "source": "custom-mods/universal-graves-void-lava-respawn",
+      "filename": "universal-graves-void-lava-respawn-1.0.0.jar",
+      "size_bytes": 11129,
+      "sha512": "8bfb434b291f82258bf03f9d571cb11f0e7acc9eb9746654f50e8c3b9424e77fc039ca91032cb5c6996372c0e9a9cd88230fd3e7b94b383a1c4116079bbfb0a7"
+    },
+    {
       "slug": "jamlib",
       "category": "library",
       "filename": "jamlib-fabric-2.3.3-26.4.x.jar",

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "universal-graves-void-lava-respawn",
+  "version": "1.0.0",
+  "name": "Universal Graves Void & Lava Respawn Redirect",
+  "description": "Redirects Universal Graves creation to the player's respawn point (bed/respawn anchor or world spawn) with guaranteed safe placement whenever a player dies in the void (out of world) or in lava.",
+  "authors": ["ZureTz"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "server": [
+      "net.zuretz.gravesrespawn.GravesVoidLavaRespawnMod"
+    ]
+  },
+  "mixins": [
+    "graves_void_lava_respawn.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": ">=26.4",
+    "universal-graves": "*"
+  }
+}
