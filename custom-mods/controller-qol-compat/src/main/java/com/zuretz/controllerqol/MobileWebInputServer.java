@@ -293,6 +293,7 @@ final class MobileWebInputServer {
         }
         JsonObject state = MobileInputGameBridge.pollState();
         MobileInputScreenshotManager.attachLatestMetadata(state);
+        MobileInputTypingBridge.attachTypingPlayers(state);
         sendJson(exchange, 200, state);
     }
 
@@ -306,6 +307,9 @@ final class MobileWebInputServer {
         }
         String target = getString(body, "target", "chat");
         String text = getString(body, "text", "");
+        if ("chat".equals(target)) {
+            MobileInputTypingBridge.onPhoneChatSync(text);
+        }
         sendJson(exchange, 200, MobileInputGameBridge.syncText(target, text));
     }
 
@@ -338,6 +342,9 @@ final class MobileWebInputServer {
         String target = getString(body, "target", "chat");
         String text = getString(body, "text", "");
         String action = getString(body, "action", "submit");
+        if ("chat".equals(target)) {
+            MobileInputTypingBridge.onPhoneChatCleared();
+        }
         sendJson(exchange, 200, MobileInputGameBridge.submit(target, text, action));
     }
 

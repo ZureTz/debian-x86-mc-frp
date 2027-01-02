@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "controller_qol_compat",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "name": "Controller QoL Compat",
   "description": "Console-grade Controlify support with GTA/RDR2 HUD hotbar wheel, last-slot quick-swap, analog full-tilt auto-sprint, aim friction, REI lookup, universal MaLiLib GUI + Litematica Easy Place / Syncmatica / MiniHUD / Tweakeroo Quick Panel, optional LAN Mobile Web Input, and native on-button/corner guides across Xaero, Server Waypoint, Villager Trading, Stonecutter, Enchanting/Easy Magic, Crafting Tables, Tom's Storage, Client Sort, and REI.",
   "authors": [
@@ -36,6 +36,7 @@
     "litematica": "*",
     "syncmatica": "*",
     "minihud": "*",
-    "tweakeroo": "*"
+    "tweakeroo": "*",
+    "chat_typing_indicator": "*"
   }
 }

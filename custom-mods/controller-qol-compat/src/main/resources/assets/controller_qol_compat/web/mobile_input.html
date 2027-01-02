@@ -272,6 +272,25 @@
     background: rgba(255, 255, 85, 0.22);
   }
 
+  /* Multiplayer Typing Indicator Bar */
+  .typing-bar {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--mc-aqua);
+    background: rgba(8, 10, 16, 0.88);
+    border: 1px solid #2A2A34;
+    border-left: 3px solid var(--mc-aqua);
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .typing-bar.visible { display: flex; }
+
   /* Minecraft Yellow Auto-Complete Box */
   .suggest-panel {
     display: none;
@@ -589,6 +608,8 @@
     <div class="chat-empty">连接成功后可直接用手机拼音 / 语音打字<br>打开游戏内路径点或搜索框时会自动实时同步</div>
   </div>
 
+  <div id="typingBar" class="typing-bar"></div>
+
   <div id="suggestPanel" class="suggest-panel">
     <div id="usageBar" class="usage-bar"></div>
     <div id="suggestList" class="suggest-list"></div>
@@ -691,6 +712,7 @@
   const coordsBadge = document.getElementById("coordsBadge");
   const targetsBar = document.getElementById("targetsBar");
   const mainStage = document.getElementById("mainStage");
+  const typingBar = document.getElementById("typingBar");
   const suggestPanel = document.getElementById("suggestPanel");
   const usageBar = document.getElementById("usageBar");
   const suggestList = document.getElementById("suggestList");
@@ -919,10 +941,33 @@
     }
     renderTargetsBar();
     updateInputStyling();
+    renderTypingBar(latestTypingPlayers);
     renderMainStage(null);
   }
 
   let cachedRecentMessages = [];
+  let latestTypingPlayers = [];
+
+  function renderTypingBar(names) {
+    latestTypingPlayers = Array.isArray(names) ? names : [];
+    const t = currentTargetObj();
+    if (t.kind !== "chat" || latestTypingPlayers.length === 0) {
+      typingBar.classList.remove("visible");
+      typingBar.textContent = "";
+      return;
+    }
+    const n = latestTypingPlayers.length;
+    let msg;
+    if (n === 1) {
+      msg = "💬 " + latestTypingPlayers[0] + " 正在输入...";
+    } else if (n === 2) {
+      msg = "💬 " + latestTypingPlayers[0] + "、" + latestTypingPlayers[1] + " 正在输入...";
+    } else {
+      msg = "💬 " + latestTypingPlayers[0] + "、" + latestTypingPlayers[1] + " 等 " + n + " 人正在输入...";
+    }
+    typingBar.textContent = msg;
+    typingBar.classList.add("visible");
+  }
 
   function renderMainStage(recentMessages) {
     if (recentMessages !== null) {
@@ -1077,6 +1122,7 @@
           updateInputStyling();
         }
       }
+      renderTypingBar(st.typingPlayers || []);
       renderMainStage(st.recentMessages || []);
       observeLatestScreenshotFromPoll(st.latestScreenshot || null);
     } catch (err) {

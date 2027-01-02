@@ -1,8 +1,8 @@
-# Controller QoL Compat (`controller_qol_compat` 1.6.3)
+# Controller QoL Compat (`controller_qol_compat` 1.6.4)
 
 - **运行端（Side）**：**纯客户端（`environment: "client"` — 仅放入客户端整合包 `mods/`，服务端请勿安装）**
 - **前置依赖**：`Minecraft 26.4.1` + `Fabric Loader >= 0.20.0` + `Fabric API` + `Controlify`
-- **可选联动**：`Mod Menu`（游戏内配置界面与扫码配对二维码）、`MaLiLib`、`Litematica`、`Syncmatica`、`MiniHUD`、`Tweakeroo`、`Xaero's World Map`、`Xaero's Minimap`、`Server Waypoint`、`Roughly Enough Items (REI)`、`Client Sort`、`Easy Magic`、`Tom's Simple Storage Mod`
+- **可选联动**：`Mod Menu`（游戏内配置界面与扫码配对二维码）、`Chat Typing Indicator`（手机网页聊天打字与全服「正在输入...」双向同步）、`MaLiLib`、`Litematica`、`Syncmatica`、`MiniHUD`、`Tweakeroo`、`Xaero's World Map`、`Xaero's Minimap`、`Server Waypoint`、`Roughly Enough Items (REI)`、`Client Sort`、`Easy Magic`、`Tom's Simple Storage Mod`
 
 ## 核心功能
 

@@ -106,7 +106,7 @@ flowchart LR
 │   │   │   ├── config.yml                # TAB 纯服务端名牌/Tab 列表配置（关广告页眉、条件显示 [昵称] 原ID / 昵称 (原ID)）
 │   │   │   └── groups.yml                # TAB 默认组样式（继承 LuckPerms 前后缀 + 昵称条件占位符）
 │   │   ├── automodpack/
-│   │   │   └── server.toml               # AutoModpack 5.0 托管配置（HOLEPUNCH 复用 25565、8 分组、精确 38 双端 Mod 白名单）
+│   │   │   └── server.toml               # AutoModpack 5.0 托管配置（HOLEPUNCH 复用 25565、8 分组、精确 39 双端 Mod 白名单）
 │   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（serverName=BeijingSurvival、每日 05:30 定时更新、512 KB/s）
 │   ├── frp/
 │   │   ├── frpc.toml.example             # 北京公网入口 FRP 客户端配置模板
@@ -154,7 +154,7 @@ flowchart LR
 
 ---
 
-## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 69 个 JAR）
+## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 70 个 JAR）
 
 | 分类 | Mod 名称 | 版本 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -194,6 +194,7 @@ flowchart LR
 | 生电辅助 | **Syncmatica** | `0.3.21` | 双端可选（老客户端仍可正常进服）：全服在线共享 Litematica 投影文件与摆放坐标，存储目录 `syncmatics/` 已纳入每日备份与 30 分钟增量快照 |
 | 整合包热更新 | **AutoModpack** | `5.0.0-rc.12` | 客户端自动增量热更新托管：`HOLEPUNCH` 复用 25565 端口（零额外 FRP/防火墙端口）、`20 Mbps` 限速 + Modrinth CDN 优先与服务端回退，按 8 分组精确下发双端与纯客户端文件（遥远地平线与动态准星独立可选，默认勾选）；证书与 `server.toml` 已纳入备份 |
 | 昵称与名牌 | **Styled Nicknames** + **TAB** | `1.15.0+26.4` / `6.3.0` | 纯服务端昵称与头顶/Tab 列表联动（零客户端改动、不进入 AutoModpack）：玩家可用 `/nick set <昵称>`、`/nick clear`、`/realname <昵称>`；未设昵称保持干净原 ID，设置后头顶显示 `[昵称] 原ID`、Tab 列表显示 `昵称 (原ID)`，聊天框同步显示昵称 |
+| 聊天输入提示 | **Chat Typing Indicator**（自研双端可选协议） | `1.0.0` | 聊天框上方与 HUD 实时显示「`<玩家> 正在输入...`」（由 AutoModpack `main` 组自动热更新，老客户端可照常进服）：联动 `Chat Heads` 显示皮肤小头像与 `Styled Nicknames` 彩色/渐变昵称，自动屏蔽 `/` 指令草稿（如 `/login`、`/msg`、`/tp`）与 `EasyAuth` 未认证会话，完整覆盖键盘、`Controlify` 虚拟键盘与局域网手机网页打字 |
 | 前置依赖 | Fabric API / Polymer / JamLib / Fabric Language Kotlin / Balm / Collective / Cloth Config / Forge Config API Port / Puzzles Lib / Prickle | 见 manifest | 自动解析的必需前置库（10 个 JAR） |
 
 ---
@@ -205,15 +206,16 @@ flowchart LR
 - **仅部署到服务端（2 个）**：
   - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.2.1`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证）、Carpet 假人（`EntityPlayerMPFake`）LuckPerms 预加载、EasyAuth 混合正版认领防伪造 UUID 误锁回滚与旧离线密码清理，以及修复 MC 26.4.1 下 `forced-offline-uuid=true` 替换过晚问题。
   - [`universal-graves-void-lava-respawn`](custom-mods/universal-graves-void-lava-respawn/) (`1.0.0`, `environment: "server"`)：当玩家因虚空/掉出世界或岩浆死亡时，自动将 `Universal Graves` 墓碑跨维度安全放置到玩家个人重生点（床 / 重生锚）或世界出生点，杜绝虚空建碑失败吞物品与岩浆深处无法取回。
-- **服务端 + 客户端双端均需安装（2 个）**：
+- **服务端 + 客户端双端均需安装（3 个）**：
   - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
   - [`mapsyncer-sync-fix`](custom-mods/mapsyncer-sync-fix/) (`1.0.0`, `environment: "*"`)：修复 `MapSyncer 1.0.6` 客户端 `#amp2=` 邀请后缀导致的地图目录来回剪切清空与全量重下、进服 `getClientLastSyncTimestamp()` 恒返 `0L` 误触发全盘哈希扫描、缺缓存时忽略磁盘现有 `.zip` 以及服务端 `SCHEDULED` 模式白天重启/无人休眠后重复全盘重扫问题；已加入 AutoModpack `main` 组自动热更新。
+  - [`chat-typing-indicator`](custom-mods/chat-typing-indicator/) (`1.0.0`, `environment: "*"`)：多人聊天框「`<玩家> 正在输入...`」指示器（联动 `Chat Heads` 头像与 `Styled Nicknames` 彩色昵称，严格屏蔽 `/` 指令与未登录会话，支持键盘、手柄虚拟键盘与手机网页打字双向联动）；已加入 AutoModpack `main` 组自动热更新。
 - **仅打包进客户端整合包 / AutoModpack 热更新（5 个，服务端严禁安装）**：
   - [`xaero-default-server-waypoint`](custom-mods/xaero-default-server-waypoint/) (`1.0.0`, `environment: "client"`)：按 `B` 或大地图默认新建标点时自动接管并跳转至全服共享标点新建界面。
   - [`diagonal-windows-continuity-compat`](custom-mods/diagonal-windows-continuity-compat/) (`1.0.0`, `environment: "client"`)：修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及接缝剔除。
   - [`tweakeroo-smart-tool-switch`](custom-mods/tweakeroo-smart-tool-switch/) (`1.0.0`, `environment: "client"`)：将自动切工具完全交由 `Tweakeroo` 的 `tweakToolSwitch` 开关控制（关闭时 100% 不触发），并在开启时为 Tweakeroo 注入「手头已拿合适工具不抢切 + 稳持 LRU 快捷栏记忆 + `0` 硬度秒破草/火把不切剑 + 无匹配工具不误切耗耐久」增强逻辑（已加入 AutoModpack `qol` 组热更新）。
   - [`toms-storage-controlify-compat`](custom-mods/toms-storage-controlify-compat/) (`1.0.0`, `environment: "client"`)：为 `Tom's Simple Storage Mod` 全系列终端界面提供 `Controlify` 手柄适配。
-  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.6.3`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图及 MaLiLib 生电面板手柄直操与图标提示，生电快捷面板底栏可直接切换 Tweakeroo `切工具: 开/关`），以及默认关闭的可选局域网手机 MC 风格网页打字输入器（含手机输入法防遮挡滚动锚定、一键远程游戏截图/隐藏 UI 纯净重拍与长按/系统分享）。
+  - [`controller-qol-compat`](custom-mods/controller-qol-compat/) (`1.6.4`, `environment: "client"`)：主机级手柄交互增强（长按 `LB` 9 格轮盘、`B` 切回上一格、推满疾跑/`L3` 立退慢走、全套容器/工作台/附魔台/村民/切石机/REI/Client Sort/Xaero 大地图及 MaLiLib 生电面板手柄直操与图标提示，生电快捷面板底栏可直接切换 Tweakeroo `切工具: 开/关`），以及默认关闭的可选局域网手机 MC 风格网页打字输入器（含手机输入法防遮挡滚动锚定、与 `chat-typing-indicator` 双向正在输入联动、一键远程游戏截图/隐藏 UI 纯净重拍与长按/系统分享）。
 
 ---
 

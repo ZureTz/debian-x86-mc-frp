@@ -37,7 +37,7 @@ ssh "${SSH_HOST}" "sudo -u mc env MC_VERSION='${MC_VERSION}' DOWNLOAD_HTTP_PROXY
   < "${REPO_ROOT}/scripts/download-fabric-and-mods.py"
 
 # NOTE: Only server-only ("easyauth-trusted-subnets", "universal-graves-void-lava-respawn")
-# and dual-side ("block-tool-tags-fix", "mapsyncer-sync-fix") custom mods belong in /home/mc/server/mods/.
+# and dual-side ("block-tool-tags-fix", "mapsyncer-sync-fix", "chat-typing-indicator") custom mods belong in /home/mc/server/mods/.
 # Client-only mods under custom-mods/ must NOT be uploaded.
 if [ -x "${REPO_ROOT}/custom-mods/easyauth-trusted-subnets/build.sh" ]; then
   echo "==> Step 2b: Building and uploading server-only custom mod easyauth-trusted-subnets..."
@@ -65,6 +65,13 @@ if [ -x "${REPO_ROOT}/custom-mods/mapsyncer-sync-fix/build.sh" ]; then
   "${REPO_ROOT}/custom-mods/mapsyncer-sync-fix/build.sh"
   ssh "${SSH_HOST}" "sudo rm -f /home/mc/server/mods/mapsyncer-sync-fix-*.jar && sudo tee /home/mc/server/mods/mapsyncer-sync-fix-1.0.0.jar >/dev/null" \
     < "${REPO_ROOT}/custom-mods/mapsyncer-sync-fix/build/mapsyncer-sync-fix-1.0.0.jar"
+fi
+
+if [ -x "${REPO_ROOT}/custom-mods/chat-typing-indicator/build.sh" ]; then
+  echo "==> Step 2c3: Building and uploading dual-side custom mod chat-typing-indicator..."
+  "${REPO_ROOT}/custom-mods/chat-typing-indicator/build.sh"
+  ssh "${SSH_HOST}" "sudo rm -f /home/mc/server/mods/chat-typing-indicator-*.jar && sudo tee /home/mc/server/mods/chat-typing-indicator-1.0.0.jar >/dev/null" \
+    < "${REPO_ROOT}/custom-mods/chat-typing-indicator/build/chat-typing-indicator-1.0.0.jar"
 fi
 
 echo "==> Step 3: Uploading MC configs, EasyAuth hardening, scripts, and systemd units..."

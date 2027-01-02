@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "chat_typing_indicator",
+  "version": "1.0.0",
+  "name": "Chat Typing Indicator",
+  "description": "Lightweight multiplayer '<Player> is typing...' indicator for Minecraft 26.4.1: displays player heads (Chat Heads integration) and Styled Nicknames colors above the chat input bar and on HUD/Phone Web Input, automatically suppresses /commands and unauthenticated EasyAuth sessions, and supports keyboard, Controlify virtual keyboard, and LAN Mobile Web Input.",
+  "authors": [
+    "ZureTz"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.zuretz.chattyping.ChatTypingIndicatorMod"
+    ],
+    "client": [
+      "net.zuretz.chattyping.client.ChatTypingIndicatorClientMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": ">=26.4 <26.5",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "chat_heads": "*",
+    "styled-nicknames": "*",
+    "easyauth": "*",
+    "controller_qol_compat": "*"
+  }
+}

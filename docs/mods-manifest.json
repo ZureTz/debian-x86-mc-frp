@@ -499,6 +499,15 @@
       "filename": "TAB-v6.3.0.jar",
       "size_bytes": 8344558,
       "sha512": "dd2c7a13341760c362af382fa14015118fdff51766bbc8866977a432421c95ecc07432ce4f0294eecdc0d8b5bd567473d0c3faa732b4ba272dab3d022d99504b"
+    },
+    {
+      "slug": "chat-typing-indicator",
+      "category": "qol",
+      "side": "both",
+      "source": "custom-mods/chat-typing-indicator",
+      "filename": "chat-typing-indicator-1.0.0.jar",
+      "size_bytes": 26575,
+      "sha512": "13f4053faf3d0a21a7e2b993f327316e626d497d8385130c6706e01fd0ce2dba702c9b5b0de9538959433d66002f110d8b885da45bb06703fecb74e8af5e840a"
     }
   ]
 }
