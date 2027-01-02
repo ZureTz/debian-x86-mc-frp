@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "mapsyncer-sync-fix",
+  "version": "1.0.0",
+  "name": "MapSyncer Join & Cache Fix",
+  "description": "Fixes MapSyncer 1.0.6 repeated full-map re-sync on login: strips AutoModpack #amp2 fragments from server IP directory names, replaces destructive directory moves with non-destructive cache recovery/seeding, fixes client join timestamp lookup (0L bug), preserves existing region zips on disk when sync_timestamps.cache is missing, and persists server daily SCHEDULED scan completion across restarts/idle stops.",
+  "authors": ["ZureTz"],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": [
+    "mapsyncer_sync_fix.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": ">=26.4 <26.5",
+    "mapsyncer": "*"
+  }
+}

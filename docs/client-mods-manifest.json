@@ -297,6 +297,17 @@
       "sha512": "814131498634461db506cd444dae100727a3e6377dee8b0f4e7f7d1a2e41b5594f78bc541d084040786ffad4ba9b648adf34a357c638c3a00609bc0dd569f5bd"
     },
     {
+      "slug": "mapsyncer-sync-fix",
+      "title": "MapSyncer Join & Cache Fix (Custom Dual-Side Fix Mod)",
+      "side": "both_installed",
+      "source": "custom-mods/mapsyncer-sync-fix",
+      "version": "1.0.0",
+      "filename": "mapsyncer-sync-fix-1.0.0.jar",
+      "local_path": "custom-mods/mapsyncer-sync-fix/build/mapsyncer-sync-fix-1.0.0.jar",
+      "sha512": "91f354bbbe13c35596bf0603a78b005daee7ddbc9b9a3411af3b450b93904592ac8100297099085e6507cdf32da454a309f57536782ae86993efa5714dafaf80",
+      "note": "Dual-side (install on BOTH server and client; auto-synced via AutoModpack main group). Build via ./custom-mods/mapsyncer-sync-fix/build.sh. Fixes MapSyncer 1.0.6 #amp2 address directory wipe, 0L join timestamp lookup bug, uncached region .zip hash matching, and server SCHEDULED scan persistence."
+    },
+    {
       "slug": "xaero-default-server-waypoint",
       "title": "Xaero Default Server Waypoint (Custom Companion Mod)",
       "side": "client_only",

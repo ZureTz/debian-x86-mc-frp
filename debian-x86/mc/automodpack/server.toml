@@ -65,6 +65,7 @@ from-server = [
     "mods/xaeroworldmap-fabric-*.jar",
     "mods/server_waypoint-*.jar",
     "mods/mapsyncer-*.jar",
+    "mods/mapsyncer-sync-fix-*.jar",
 ]
 selection = "REQUIRED"
 

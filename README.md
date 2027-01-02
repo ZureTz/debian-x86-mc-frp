@@ -26,9 +26,9 @@ flowchart LR
 2. **根分区保护与 Cgroup 资源硬隔离**：
    - 仅通过 `apt` 安装 `openjdk-25-jre-headless`（MC `26.4.1` 官方要求 Java 25），所有服务端文件、Mod、FRP 与备份全部存储在独立 `/home/mc` 分区。
    - `mc-server.service` 限制 `CPUQuota=280%`、`MemoryHigh=5000M`、`MemoryMax=5400M`、`Nice=5`（支持最高 20 人同时在线并留足 Java 25 堆外内存余量），保障同机 `mihomo` 与 Home Assistant 稳定运行。
-3. **Vanilla+ 优化、远景 LOD、地图/标点/投影全服同步、生电工具、AutoModpack 热更新、昵称/名牌与家具/仓库扩展（68 个服务端 JAR）**：
-   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，新增 24 个功能 Mod + 3 个生电服务端支持 Mod（**Servux**、**Carpet**、**Syncmatica**）+ 1 个客户端热更新托管 Mod（**AutoModpack 5.0.0-rc.12**）+ 1 个自研双端方块工具标签修复 Mod（`block-tool-tags-fix`）+ 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库、**Server Waypoint** / **MapSyncer** 地图同步，以及 Litematica/MiniHUD/Tweakeroo/Carpet/Syncmatica 生电生态支持）。
-   - **AutoModpack 5.0.0-rc.12 客户端自动热更新托管**：采用 `HOLEPUNCH` 模式复用现有 `25565` 端口（无需新增 FRP 端口或防火墙规则），内置 TLS 证书（`automodpack/credentials` 已纳入备份且不入库）、上行限速 `20 Mbps` 且开启 `fallback-downloads = true`（优先 Modrinth CDN，失败自动回退服务端）；按 `main`（必填核心 37 双端精确白名单 + 6 必装客户端 Mod）/ `performance` / `visuals` / `distant-horizons` / `shaders` / `qol` / `crosshair` / `controller` 八分组下发（其中遥远地平线与动态准星独立为默认装上、可单独取消的 `RECOMMENDED` 分组），严格隔离纯服务端 Mod；过渡期 `require-automodpack = false` + 进服更新提示，兼容未升级老客户端。
+3. **Vanilla+ 优化、远景 LOD、地图/标点/投影全服同步、生电工具、AutoModpack 热更新、昵称/名牌与家具/仓库扩展（69 个服务端 JAR）**：
+   - 包含原 32 个纯服务端优化/远景/地图/安全/生存小改善 Mod，新增 24 个功能 Mod + 3 个生电服务端支持 Mod（**Servux**、**Carpet**、**Syncmatica**）+ 1 个客户端热更新托管 Mod（**AutoModpack 5.0.0-rc.12**）+ 2 个自研双端修复 Mod（`block-tool-tags-fix`、`mapsyncer-sync-fix`）+ 4 个共享前置库（覆盖武器/盾牌/附魔/铁砧/三叉戟 QoL、原版风家具与装饰灯具、栅栏/石墙/玻璃板斜向连接、工作台 3D 展示、任意坐下、双层半砖单敲、Tom's Simple Storage 轻量仓库、**Server Waypoint** / **MapSyncer** 地图同步，以及 Litematica/MiniHUD/Tweakeroo/Carpet/Syncmatica 生电生态支持）。
+   - **AutoModpack 5.0.0-rc.12 客户端自动热更新托管**：采用 `HOLEPUNCH` 模式复用现有 `25565` 端口（无需新增 FRP 端口或防火墙规则），内置 TLS 证书（`automodpack/credentials` 已纳入备份且不入库）、上行限速 `20 Mbps` 且开启 `fallback-downloads = true`（优先 Modrinth CDN，失败自动回退服务端）；按 `main`（必填核心 38 双端精确白名单 + 6 必装客户端 Mod）/ `performance` / `visuals` / `distant-horizons` / `shaders` / `qol` / `crosshair` / `controller` 八分组下发（其中遥远地平线与动态准星独立为默认装上、可单独取消的 `RECOMMENDED` 分组），严格隔离纯服务端 Mod；过渡期 `require-automodpack = false` + 进服更新提示，兼容未升级老客户端。
    - `EasyAuth` 的 `allowed-custom-packets`（实测 EasyAuth 3.5.3 采用精确 `String.equals()` 匹配而非前缀匹配）已显式放行登录/加入初期所需的完整通道 ID：`minecraft:register` / `minecraft:unregister` / `minecraft:brand`、`servux:litematics` / `servux:hud_metadata` / `servux:structures` / `servux:entity_data` / `servux:tweaks`、`carpet:hello`、`syncmatica:main`、`distant_horizons:message`、`xaeroworldmap:main`、`xaerominimap:main`、`mapsyncer:*`（具体通道）、`server_waypoint:*`（具体通道）、`puzzleslib:*`（具体通道）与 `automodpack:handshake` / `connect` / `live_sync` / `reconfigure` / `server_screen`。
    - 完整服务端版本号与 SHA-512 校验清单见 [`docs/mods-manifest.json`](docs/mods-manifest.json)，客户端增量同步清单见 [`docs/client-mods-manifest.json`](docs/client-mods-manifest.json)。
 4. **公网混合正版自动登录、正版占坑锁定与内网/Tailscale 免密登录**：
@@ -55,13 +55,14 @@ flowchart LR
 ├── .env.example                          # 环境变量模板（复制为 .env 后填入真实值）
 ├── docs/
 │   ├── egress-routing-spec.md            # 给双出口/路由配置使用的 frpc 出口锁定说明
-│   ├── mods-manifest.json                # 68 个已装服务端 Mod 的版本与 SHA-512 清单
+│   ├── mods-manifest.json                # 69 个已装服务端 Mod 的版本与 SHA-512 清单
 │   └── client-mods-manifest.json         # 客户端同步增量与自研 Mod 清单（含直链与 SHA-512）
 ├── custom-mods/                          # 自研伴侣与兼容修复 Mod（详见 custom-mods/README.md）
 │   ├── README.md                         # 自研 Mod 总览与【纯服务端 / 双端通用 / 纯客户端】部署对照表
 │   ├── easyauth-trusted-subnets/         # [纯服务端] Tailscale/LAN 免密、Carpet 假人兼容与正版认领防误锁加固
 │   ├── universal-graves-void-lava-respawn/ # [纯服务端] 虚空与岩浆死亡自动将墓碑安全转移至玩家重生点/出生点
 │   ├── block-tool-tags-fix/              # [双端通用] 修复替换方块(附魔台/铁砧/斜墙等)与模组家具/灯具缺失工具标签与掉落
+│   ├── mapsyncer-sync-fix/               # [双端通用] 修复 MapSyncer 1.0.6 #amp2 目录丢失、进服 0L 时间戳与白天重启重复重扫
 │   ├── xaero-default-server-waypoint/    # [纯客户端] 按 B / 地图默认新建标点自动转全服共享同步
 │   ├── diagonal-windows-continuity-compat/ # [纯客户端] 修复斜向玻璃板与 Continuity 连接材质 / PBR 贴图冲突
 │   ├── toms-storage-controlify-compat/   # [纯客户端] 为 Tom 简单存储终端提供完整 Controlify 手柄操控
@@ -104,8 +105,8 @@ flowchart LR
 │   │   │   ├── config.yml                # TAB 纯服务端名牌/Tab 列表配置（关广告页眉、条件显示 [昵称] 原ID / 昵称 (原ID)）
 │   │   │   └── groups.yml                # TAB 默认组样式（继承 LuckPerms 前后缀 + 昵称条件占位符）
 │   │   ├── automodpack/
-│   │   │   └── server.toml               # AutoModpack 5.0 托管配置（HOLEPUNCH 复用 25565、8 分组、精确 37 双端 Mod 白名单）
-│   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（单线程、每日 05:30 定时更新、进服自动同步、512 KB/s）
+│   │   │   └── server.toml               # AutoModpack 5.0 托管配置（HOLEPUNCH 复用 25565、8 分组、精确 38 双端 Mod 白名单）
+│   │   └── mapsyncer-server.properties   # MapSyncer 大地图增量同步配置（serverName=BeijingSurvival、每日 05:30 定时更新、512 KB/s）
 │   ├── frp/
 │   │   ├── frpc.toml.example             # 北京公网入口 FRP 客户端配置模板
 │   │   └── frpc-amsterdam.toml.example   # 阿姆斯特丹 CN2 入口 FRP 客户端配置模板
@@ -152,7 +153,7 @@ flowchart LR
 
 ---
 
-## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 68 个 JAR）
+## 已装服务端 Mod 清单（Minecraft 26.4.1 / Fabric 0.20.1，共 69 个 JAR）
 
 | 分类 | Mod 名称 | 版本 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -165,7 +166,7 @@ flowchart LR
 | 性能优化 | **Chunky** | `1.5.123` | 后台预生成区块消除跑图卡顿 |
 | 远景 LOD | **Distant Horizons** | `3.5.0-26.4.1` | 服务端随玩家动态远景 LOD（解除固定半径 `generationMaxChunkRadius=0`、视距 `384` 区块、2 线程 `0.75` 占比；适配本地晚高峰 50~100 Mbps 上行设单人 `500 KB/s` / 全服总限速 `1800 KB/s`） |
 | 地图同步 | **Xaero's World Map** + **Xaero's Minimap** | `1.47.5` / `26.6.4` | 服务端全员实时位置显示（`everyone_tracks_everyone = true`，跨维度/不限距离；禁用自定义状态效果） |
-| 地图同步 | **Server Waypoint** + **MapSyncer** | `4.1.1` / `1.0.6` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`，关闭重复 worldId 防冲突；客户端可配自研 `xaero-default-server-waypoint` 实现按 `B`/地图默认新建标点即全服同步）；全服已探索大地图区域每日 `05:30` 单线程定时增量更新 + 进服自动同步（在线零周期弹窗打扰，512 KB/s 限速防晚高峰抢带宽） |
+| 地图同步 | **Server Waypoint** + **MapSyncer** + **MapSyncer Sync Fix** | `4.1.1` / `1.0.6` / `1.0.0` | 全服共享标点自动同步进 Xaero 地图（支持 `/wp add`、`/wp upload xaero`、`/wp tp`）；全服已探索大地图区域每日 `05:30` 单线程定时增量更新 + 进服按需同步（`serverName=BeijingSurvival`，自研双端修复 `#amp2=` 目录丢失、进服 `0L` 时间戳误触发与服务端白天重启/无人休眠后重复全盘重扫，已同步最新地图的玩家进服零请求零流量） |
 | 性能诊断 | **Spark** | `1.10.203` | 实时 TPS / MSPT / CPU 火焰图分析 |
 | 登录认证 | **EasyAuth** + **EasyAuth Trusted Subnets** | `3.5.3` / `1.2.1` | 混合正版自动免密登录 + 正版认领永久锁定（禁止离线密码登录，可由 `/auth markAsOffline` 覆写）+ 离线账号公网强制密码登录；直连 Tailscale / 局域网自动免密（硬拒绝 `127.0.0.1`）；修复 MC 26.4.1 `forced-offline-uuid` 替换过晚与 Carpet 假人 LuckPerms 预加载 |
 | 权限管理 | **LuckPerms** + **Vanilla Permissions** | `5.5.98` / `0.4.1+26.4` | 精细权限系统：向非 OP 开放自助 `/tp` 与地图同维/跨维传送，屏蔽 `@e` 实体误操作与其他 OP 指令 |
@@ -203,8 +204,9 @@ flowchart LR
 - **仅部署到服务端（2 个）**：
   - [`easyauth-trusted-subnets`](custom-mods/easyauth-trusted-subnets/) (`1.2.1`, `environment: "server"`)：Tailscale 与本地局域网自动免密登录（硬拒绝 `127.0.0.1` 确保公网 FRP 强制密码认证）、Carpet 假人（`EntityPlayerMPFake`）LuckPerms 预加载、EasyAuth 混合正版认领防伪造 UUID 误锁回滚与旧离线密码清理，以及修复 MC 26.4.1 下 `forced-offline-uuid=true` 替换过晚问题。
   - [`universal-graves-void-lava-respawn`](custom-mods/universal-graves-void-lava-respawn/) (`1.0.0`, `environment: "server"`)：当玩家因虚空/掉出世界或岩浆死亡时，自动将 `Universal Graves` 墓碑跨维度安全放置到玩家个人重生点（床 / 重生锚）或世界出生点，杜绝虚空建碑失败吞物品与岩浆深处无法取回。
-- **服务端 + 客户端双端均需安装（1 个）**：
+- **服务端 + 客户端双端均需安装（2 个）**：
   - [`block-tool-tags-fix`](custom-mods/block-tool-tags-fix/) (`1.0.0`, `environment: "*"`)：同步并修复替换方块（附魔台、铁砧、工作台、斜向栅栏/石墙/玻璃板）及模组木家具/灯具的挖掘工具标签与服务端战利品掉落，同时防御客户端 REI 后台静态标签重载清空动态标签。`scripts/deploy-debian-x86.sh` 已集成自动编译上传。
+  - [`mapsyncer-sync-fix`](custom-mods/mapsyncer-sync-fix/) (`1.0.0`, `environment: "*"`)：修复 `MapSyncer 1.0.6` 客户端 `#amp2=` 邀请后缀导致的地图目录来回剪切清空与全量重下、进服 `getClientLastSyncTimestamp()` 恒返 `0L` 误触发全盘哈希扫描、缺缓存时忽略磁盘现有 `.zip` 以及服务端 `SCHEDULED` 模式白天重启/无人休眠后重复全盘重扫问题；已加入 AutoModpack `main` 组自动热更新。
 - **仅打包进客户端整合包（4 个，服务端严禁安装）**：
   - [`xaero-default-server-waypoint`](custom-mods/xaero-default-server-waypoint/) (`1.0.0`, `environment: "client"`)：按 `B` 或大地图默认新建标点时自动接管并跳转至全服共享标点新建界面。
   - [`diagonal-windows-continuity-compat`](custom-mods/diagonal-windows-continuity-compat/) (`1.0.0`, `environment: "client"`)：修复 `Diagonal Windows` 45° 斜向玻璃板与 `Continuity` 连接材质 / `SPBR` PBR 贴图冲突及接缝剔除。

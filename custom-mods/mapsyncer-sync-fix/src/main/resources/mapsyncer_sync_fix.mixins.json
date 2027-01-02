@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "package": "net.zuretz.mapsyncerfix.mixin",
+  "mixins": [
+    "IncrementalUpdateHandlerLogicMixin"
+  ],
+  "client": [
+    "AutoSyncManagerMixin",
+    "ClientHashManagerMixin",
+    "ClientTimestampCacheMixin",
+    "MapPacketHandlerMixin",
+    "MapSyncerCommandLogicMixin",
+    "XaeroMapIntegratorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": ""
+}
